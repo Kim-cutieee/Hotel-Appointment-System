@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Puzzle Captcha</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #6e8efb, #a777e3);
+      font-family: Poppins, sans-serif;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .captcha-box {
+      position: relative;
+      padding: 25px;
+      width: 92%;
+      max-width: 360px;
+      border-radius: 20px;
+      background: white;
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255,255,255,0.3);
+      text-align: center;
+      transition: 0.3s;
+    }
+
+    .captcha-box:hover {
+      box-shadow: 0 0 25px cyan;
+      transform: scale(1.02);
+    }
+
+    .exit-btn {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #ff3c3c;
+      cursor: pointer;
+    }
+
+    .exit-btn:hover {
+      color: darkred;
+    }
+
+    .puzzle-container {
+      position: relative;
+      width: 100%;
+      max-width: 300px;
+      height: 200px;
+      margin: 12px auto;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 2px solid rgba(255,255,255,0.4);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .puzzle-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .cut-hole {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border: 2px dashed cyan;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.2);
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+      z-index: 5;
+    }
+
+    .puzzle-piece {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      background-size: 300px 200px;
+      border: 2px solid cyan;
+      cursor: grab;
+      transition: box-shadow 0.2s, left 0.1s ease, top 0.1s ease;
+      z-index: 10;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .puzzle-piece.glow {
+      box-shadow: 0 0 15px 5px cyan;
+    }
+
+    .puzzle-piece.dragging {
+      cursor: grabbing;
+      z-index: 20;
+    }
+
+    .instructions {
+      color: #333;
+      font-size: 14px;
+      margin: 10px 0;
+    }
+
+    .feedback {
+      margin-top: 8px;
+      font-weight: bold;
+      color: black;
+      min-height: 18px;
+    }
+
+    .refresh-btn {
+      margin-top: 10px;
+      padding: 11px;
+      width: 100%;
+      font-weight: bold;
+      background: cyan;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.2s;
+    }
+
+    .refresh-btn:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 10px cyan;
+    }
+
+    .loader {
+      display: none;
+      margin-top: 15px;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid black;
+      border-top-color: cyan;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: auto;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 480px) {
+      .captcha-box {
+        width: 95%;
+        padding: 18px;
+      }
+      .puzzle-container {
+        height: 180px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="captcha-box">
+  <div class="exit-btn" id="exitBtn">×</div>
+  <h2 style="color:black; margin-bottom:10px;">Solve the Puzzle</h2>
+  <p class="instructions">Drag the puzzle piece to the correct position</p>
+
+  <div class="puzzle-container" id="puzzleContainer">
+    <img src="https://picsum.photos/300/200?random=10" class="puzzle-image" id="mainImage" alt="captcha image">
+  </div>
+
+  <div id="feedback" class="feedback"></div>
+  <button class="refresh-btn" id="refreshBtn">Refresh Puzzle</button>
+
+  <div class="loader" id="loader">
+    <div class="spinner"></div>
+    <p style="color:black; font-size:14px; margin-top:6px;">Redirecting...</p>
+  </div>
+</div>
+
+<script>
+let puzzlePiece, hole, offsetX, offsetY;
+let dragging = false;
+let correctX, correctY;
+
+// Global drag listeners (added once)
+document.addEventListener("mousemove", drag);
+document.addEventListener("mouseup", stopDrag);
+document.addEventListener("touchmove", drag, { passive: false });
+document.addEventListener("touchend", stopDrag);
+
+// Exit button functionality
+document.getElementById("exitBtn").onclick = () => {
+  window.location.href = "main_dashboard.html";
+};
+
+// Get user type from URL parameters or session storage
+function getUserType() {
+  const urlParams = new URLSearchParams(window.location.search);
+  let userType = urlParams.get('userType');
+  
+  // If not in URL, check sessionStorage
+  if (!userType) {
+    userType = sessionStorage.getItem('captchaUserType');
+  }
+  
+  // If still not found, check localStorage for user data
+  if (!userType) {
+    const userData = localStorage.getItem('hotelUser');
+    if (userData) {
+      const user = JSON.parse(userData);
+      userType = user.role === 'Admin' ? 'admin' : 'user';
+    }
+  }
+  
+  // Default to 'user' if still not found
+  return userType || 'user';
+}
+
+// Store user type in session storage for persistence
+function storeUserType(userType) {
+  sessionStorage.setItem('captchaUserType', userType);
+}
+
+// Redirect target based on user type
+function getRedirectURL() {
+  const userType = getUserType();
+  console.log('User type detected:', userType); // Debug log
+  
+  if (userType === 'admin' || userType === 'Admin') {
+    return 'admin_dashboard.html';
+  } else {
+    return 'slot_availability.html';
+  }
+}
+
+function initPuzzle() {
+  const container = document.getElementById("puzzleContainer");
+  const img = document.getElementById("mainImage");
+  const feedback = document.getElementById("feedback");
+
+  // Clear previous puzzle elements
+  container.querySelectorAll(".cut-hole, .puzzle-piece").forEach(e => e.remove());
+  feedback.textContent = "";
+  feedback.style.color = "black";
+
+  // Generate random position for the hole (within bounds)
+  const maxX = container.offsetWidth - 60;
+  const maxY = container.offsetHeight - 60;
+
+  correctX = Math.floor(Math.random() * (maxX / 60)) * 60;
+  correctY = Math.floor(Math.random() * (maxY / 60)) * 60;
+
+  // Create the hole where the piece should go
+  hole = document.createElement("div");
+  hole.className = "cut-hole";
+  hole.style.left = correctX + "px";
+  hole.style.top = correctY + "px";
+  container.appendChild(hole);
+
+  // Create the puzzle piece
+  puzzlePiece = document.createElement("div");
+  puzzlePiece.className = "puzzle-piece";
+
+  // Set initial position (away from the hole)
+  let initialX, initialY;
+  do {
+    initialX = Math.floor(Math.random() * (maxX / 60)) * 60;
+    initialY = Math.floor(Math.random() * (maxY / 60)) * 60;
+  } while (Math.abs(initialX - correctX) < 120 && Math.abs(initialY - correctY) < 120);
+
+  puzzlePiece.style.left = initialX + "px";
+  puzzlePiece.style.top = initialY + "px";
+
+  // Set the background image and position for the puzzle piece
+  puzzlePiece.style.backgroundImage = `url('${img.src}')`;
+  puzzlePiece.style.backgroundPosition = `-${correctX}px -${correctY}px`;
+
+  container.appendChild(puzzlePiece);
+
+  // Element-specific listeners (safe to re-add on refresh)
+  puzzlePiece.addEventListener("mousedown", startDrag);
+  puzzlePiece.addEventListener("touchstart", startDrag, { passive: false });
+}
+
+function startDrag(e) {
+  e.preventDefault();
+  dragging = true;
+  puzzlePiece.classList.add("dragging");
+
+  const rect = puzzlePiece.getBoundingClientRect();
+  offsetX = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+  offsetY = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+}
+
+function drag(e) {
+  if (!dragging) return;
+  e.preventDefault();
+
+  const container = document.getElementById("puzzleContainer");
+  const rect = container.getBoundingClientRect();
+
+  let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  let clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+  let x = clientX - offsetX - rect.left;
+  let y = clientY - offsetY - rect.top;
+
+  // Constrain to container bounds
+  x = Math.max(0, Math.min(x, rect.width - puzzlePiece.offsetWidth));
+  y = Math.max(0, Math.min(y, rect.height - puzzlePiece.offsetHeight));
+
+  puzzlePiece.style.left = x + "px";
+  puzzlePiece.style.top = y + "px";
+
+  // Check proximity to target
+  const pieceRect = puzzlePiece.getBoundingClientRect();
+  const holeRect = hole.getBoundingClientRect();
+
+  if (Math.abs(pieceRect.left - holeRect.left) < 15 &&
+      Math.abs(pieceRect.top - holeRect.top) < 15) {
+    puzzlePiece.classList.add("glow");
+  } else {
+    puzzlePiece.classList.remove("glow");
+  }
+}
+
+function stopDrag(e) {
+  if (!dragging) return;
+  dragging = false;
+  puzzlePiece.classList.remove("dragging");
+  e.preventDefault();
+
+  const pieceRect = puzzlePiece.getBoundingClientRect();
+  const holeRect = hole.getBoundingClientRect();
+  const feedback = document.getElementById("feedback");
+  const loader = document.getElementById("loader");
+
+  // Check if puzzle piece is in the correct position
+  if (Math.abs(pieceRect.left - holeRect.left) < 15 &&
+      Math.abs(pieceRect.top - holeRect.top) < 15) {
+    // Snap to exact position
+    puzzlePiece.style.left = hole.style.left;
+    puzzlePiece.style.top = hole.style.top;
+
+    feedback.textContent = "✅ Correct!";
+    feedback.style.color = "green";
+    loader.style.display = "block";
+
+    // Store the current timestamp in milliseconds for server-side validation (≤ 60,000 ms)
+    sessionStorage.setItem('captchaSuccessTime', Date.now());
+
+    // Get the redirect URL based on user type
+    const redirectURL = getRedirectURL();
+    console.log('Redirecting to:', redirectURL); // Debug log
+    
+    // Store captcha completion status
+    sessionStorage.setItem('captchaCompleted', 'true');
+    
+    // Redirect based on user type
+    setTimeout(() => {
+      window.location.href = redirectURL;
+    }, 1500);
+  } else {
+    feedback.textContent = "❌ Wrong position. Try again.";
+    feedback.style.color = "red";
+  }
+}
+
+function refreshPuzzle() {
+  const img = document.getElementById("mainImage");
+  img.src = `https://picsum.photos/300/200?random=${Math.random()}`;
+  img.onload = initPuzzle;
+}
+
+document.getElementById("refreshBtn").onclick = refreshPuzzle;
+
+// Initialize the puzzle when the page loads and store user type
+window.onload = function() {
+  // Store user type from URL parameters if available
+  const urlParams = new URLSearchParams(window.location.search);
+  const userTypeFromURL = urlParams.get('userType');
+  if (userTypeFromURL) {
+    storeUserType(userTypeFromURL);
+    console.log('User type stored from URL:', userTypeFromURL); // Debug log
+  }
+  
+  initPuzzle();
+};
+</script>
+
+</body>
+</html>

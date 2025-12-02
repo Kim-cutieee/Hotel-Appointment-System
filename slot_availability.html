@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Slot Availability</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --gray: #95a5a6;
+            --sidebar-width: 250px;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background: var(--primary);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: background 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .admin-profile:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .admin-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .admin-role {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .btn-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .menu-btn,
+        .dark-toggle {
+            font-size: 1.5rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+
+        .menu-btn:hover,
+        .dark-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-title {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .page-title h1 {
+            font-size: 2.5rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .page-title p {
+            font-size: 1.1rem;
+            color: var(--gray);
+        }
+
+        /* Location Section */
+        .location-section {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .location-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .location-header h2 {
+            font-size: 1.5rem;
+            color: var(--dark);
+        }
+
+        .location-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .location-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hotel-map {
+            height: 300px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .map-placeholder {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .map-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .nearby-hotels {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .hotel-list {
+            list-style: none;
+        }
+
+        .hotel-item {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .hotel-item:hover {
+            background: #f8f9fa;
+        }
+
+        .hotel-item:last-child {
+            border-bottom: none;
+        }
+
+        .hotel-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            background: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .hotel-info {
+            flex: 1;
+        }
+
+        .hotel-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .hotel-distance {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+
+        .hotel-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .rating-stars {
+            color: #f39c12;
+        }
+
+        .rating-value {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        /* Slot Availability Container */
+        .slot-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .slot-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .calendar-section, .slots-section {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        /* Calendar Styles */
+        .calendar {
+            width: 100%;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-header h3 {
+            font-size: 1.3rem;
+            color: var(--dark);
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        .calendar-nav button {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .calendar-nav button:hover {
+            background: #2980b9;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            font-weight: 600;
+            color: var(--dark);
+            padding: 10px 0;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .calendar-day:hover {
+            background: #e0f7fa;
+        }
+
+        .calendar-day.selected {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .calendar-day.disabled {
+            color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .calendar-day.disabled:hover {
+            background: transparent;
+        }
+
+        .calendar-day.today {
+            border: 2px solid var(--secondary);
+        }
+
+        .calendar-day.available {
+            background: #e8f5e8;
+            border: 1px solid #4caf50;
+        }
+
+        .calendar-day.unavailable {
+            background: #ffebee;
+            border: 1px solid #f44336;
+            cursor: not-allowed;
+        }
+
+        /* Time Slots */
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .time-slot {
+            padding: 15px 10px;
+            border: 2px solid var(--light);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .time-slot:hover {
+            border-color: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .time-slot.selected {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .time-slot.booked {
+            background: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+            cursor: not-allowed;
+        }
+
+        .time-slot.past {
+            background: #f8f9fa;
+            color: #6c757d;
+            border-color: #e9ecef;
+            cursor: not-allowed;
+        }
+
+        .time-slot.available {
+            background: #e8f5e8;
+            border-color: #4caf50;
+        }
+
+        /* Booking Form */
+        .booking-form {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--secondary);
+            outline: none;
+        }
+
+        /* Guest Counters */
+        .guest-counters {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 480px) {
+            .guest-counters {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .counter-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid var(--light);
+            border-radius: 8px;
+        }
+
+        .counter-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .counter-subtitle {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        /* People Counter Styles */
+        .people-counter {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .counter-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--secondary);
+            background: white;
+            color: var(--secondary);
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .counter-btn:hover {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .counter-btn:disabled {
+            border-color: #ccc;
+            color: #ccc;
+            cursor: not-allowed;
+            background: #f8f9fa;
+        }
+
+        .counter-btn:disabled:hover {
+            background: #f8f9fa;
+            color: #ccc;
+        }
+
+        .counter-display {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--dark);
+            min-width: 40px;
+            text-align: center;
+        }
+
+        /* Guest Details */
+        .guest-details {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .guest-details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .guest-details-header h3 {
+            font-size: 1.2rem;
+            color: var(--dark);
+        }
+
+        .guest-list {
+            list-style: none;
+        }
+
+        .guest-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .guest-item:last-child {
+            border-bottom: none;
+        }
+
+        .guest-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .guest-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .guest-name {
+            font-weight: 500;
+        }
+
+        .guest-age {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .guest-type {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .guest-type.adult {
+            background: #e1f7e9;
+            color: #065f46;
+        }
+
+        .guest-type.child {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: #d5dbdb;
+        }
+
+        .btn-full {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Confirmation Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-header h2 {
+            color: var(--success);
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .modal-body {
+            margin-bottom: 25px;
+        }
+
+        .booking-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .confirmation-message {
+            background: #e1f7e9;
+            border: 1px solid #a3e9b9;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .confirmation-message i {
+            color: var(--success);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* Status Indicators */
+        .status-indicators {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .available { background: white; border: 2px solid var(--light); }
+        .selected-color { background: var(--success); }
+        .booked-color { background: #f8d7da; }
+        .past-color { background: #f8f9fa; border: 2px solid #e9ecef; }
+
+        /* Room Type Selection Styles */
+        .room-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .room-option {
+            border: 2px solid #e0e6f0;
+            border-radius: 8px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 110px;
+        }
+
+        .room-option:hover {
+            border-color: var(--secondary);
+            background-color: #f5f9ff;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .room-option.selected {
+            border-color: var(--secondary);
+            background: linear-gradient(135deg, #e6f0ff, #d0e2ff);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 86, 179, 0.2);
+        }
+
+        .room-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .room-name {
+            font-weight: 500;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .room-description {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .calendar-grid {
+                gap: 2px;
+            }
+            
+            .time-slots {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+            
+            .status-indicators {
+                flex-wrap: wrap;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+            }
+
+            .room-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .room-option {
+                min-height: 100px;
+                padding: 12px 8px;
+            }
+            
+            .room-icon {
+                font-size: 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .room-options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+        }
+
+        .availability-message {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-left">
+            <div class="btn-group">
+                <button class="menu-btn" title="Toggle Menu"><i class="ri-menu-line"></i></button>
+            </div>
+            <h2>Hotel Booking System</h2>
+        </div>
+        
+        <div class="header-right">
+            <div class="admin-profile">
+                <div class="admin-avatar">U</div>
+                <div class="admin-info">
+                    <div class="admin-name">User</div>
+                    <div class="admin-role">Guest</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="page-title">
+            <h1>Book Your Hotel Stay</h1>
+            <p>Select an available time slot and provide guest details</p>
+        </div>
+
+        <!-- Location Section -->
+        <div class="location-section">
+            <div class="location-header">
+                <h2>Hotel Location & Nearby Options</h2>
+                <button class="btn btn-secondary" id="detect-location">
+                    <i class="ri-map-pin-line"></i> Use My Location
+                </button>
+            </div>
+            <div class="location-content">
+                <div class="hotel-map">
+                    <div class="map-placeholder">
+                        <i class="ri-map-pin-line"></i>
+                        <h3>Grand Plaza Hotel</h3>
+                        <p>123 Main Street, Downtown</p>
+                        <p>Distance: 0.5 km from your location</p>
+                    </div>
+                </div>
+                <div class="nearby-hotels">
+                    <h3 style="margin-bottom: 15px;">Nearby Hotels</h3>
+                    <ul class="hotel-list">
+                        <li class="hotel-item">
+                            <div class="hotel-icon">
+                                <i class="ri-hotel-line"></i>
+                            </div>
+                            <div class="hotel-info">
+                                <div class="hotel-name">City View Hotel</div>
+                                <div class="hotel-distance">0.8 km away</div>
+                                <div class="hotel-rating">
+                                    <div class="rating-stars">
+                                        <i class="ri-star-fill"></i>
+                                        <i class="ri-star-fill"></i>
+                                        <i class="ri-star-fill"></i>
+                                        <i class="ri-star-fill"></i>
+                                        <i class="ri-star-half-line"></i>
+                                    </div>
+                                    <div class="rating-value">4.2 (128 reviews)</div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="hotel-item">
+                            <div class="hotel-icon">
+                                <i class="ri-building-line"></i>
+                            </div>
+                            <div class="hotel-info">
+                                <div class="hotel-name">Riverside Suites</div>
+                                <div class="hotel-distance">1.2 km away</div>
+                                <div class="hotel-rating">
+                                    <div class="rating-stars">
+                                        <i class="ri-star-fill"></i>
+                                        <i class="ri-star-fill"></i>
+                                        <i class="ri-star-fill"></i>
+                                        <i class="ri-star-fill"></i>
+                                        <i class="ri-star-line"></i>
+                                    </div>
+                                    <div class="rating-value">4.0 (95 reviews)</div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="hotel-item">
+                            <div class="hotel-icon">
+                                <i class="ri-home-3-line"></i>
+                            </div>
+                            <div class="hotel-info">
+                                <div class="hotel-name">Garden Inn</div>
+                                <div class="hotel-distance">1.5 km away</div>
+                                <div class="hotel-rating">
+                                    <div class="rating-stars">
+                                        <i class="ri-star-fill"></i>
+                                        <i class="ri-star-fill"></i>
+                                        <i class="ri-star-fill"></i>
+                                        <i class="ri-star-fill"></i>
+                                        <i class="ri-star-fill"></i>
+                                    </div>
+                                    <div class="rating-value">4.8 (210 reviews)</div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Room Type Selection -->
+        <div class="booking-form">
+            <h2 class="section-title">Select Room Type</h2>
+            <div class="form-group">
+                <label>Choose your preferred room type:</label>
+                <div class="room-options">
+                    <div class="room-option" data-type="meeting-room">
+                        <div class="room-icon">📊</div>
+                        <div class="room-name">Standard Meeting</div>
+                        <div class="room-description">Up to 10 people</div>
+                    </div>
+                    <div class="room-option" data-type="events-room">
+                        <div class="room-icon">🎉</div>
+                        <div class="room-name">Events Room</div>
+                        <div class="room-description">Up to 50 people</div>
+                    </div>
+                    <div class="room-option" data-type="vip-meeting-room">
+                        <div class="room-icon">⭐</div>
+                        <div class="room-name">VIP Meeting</div>
+                        <div class="room-description">Executive style</div>
+                    </div>
+                    <div class="room-option" data-type="interview-room">
+                        <div class="room-icon">👔</div>
+                        <div class="room-name">Interview Room</div>
+                        <div class="room-description">Private & quiet</div>
+                    </div>
+                    <div class="room-option" data-type="room-with-bedroom">
+                        <div class="room-icon">🛏️</div>
+                        <div class="room-name">With Bedroom</div>
+                        <div class="room-description">Extended stays</div>
+                    </div>
+                    <div class="room-option" data-type="conference-room">
+                        <div class="room-icon">🎤</div>
+                        <div class="room-name">Conference Room</div>
+                        <div class="room-description">Large groups</div>
+                    </div>
+                    <div class="room-option" data-type="training-room">
+                        <div class="room-icon">👨‍🏫</div>
+                        <div class="room-name">Training Room</div>
+                        <div class="room-description">Workshops & seminars</div>
+                    </div>
+                    <div class="room-option" data-type="office-space">
+                        <div class="room-icon">💼</div>
+                        <div class="room-name">Office Space</div>
+                        <div class="room-description">Daily office rental</div>
+                    </div>
+                </div>
+                <input type="hidden" id="selected-room-type" name="room_type" value="">
+            </div>
+            <div id="room-selection-message" class="availability-message" style="display: none;">
+                <i class="ri-information-line"></i>
+                <span>Please select a room type to view available dates and time slots</span>
+            </div>
+        </div>
+
+        <!-- Date and Time Selection (Initially Hidden) -->
+        <div id="availability-section" style="display: none;">
+            <div class="slot-container">
+                <div class="calendar-section">
+                    <h2 class="section-title">Available Dates for <span id="selected-room-type-name"></span></h2>
+                    <div class="calendar" id="calendar">
+                        <!-- Calendar will be generated by JavaScript -->
+                    </div>
+                    
+                    <div class="status-indicators">
+                        <div class="status-item">
+                            <div class="status-color available"></div>
+                            <span>Available</span>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-color selected-color"></div>
+                            <span>Selected</span>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-color booked-color"></div>
+                            <span>Booked</span>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-color past-color"></div>
+                            <span>Past Date</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="slots-section">
+                    <h2 class="section-title">Available Time Slots</h2>
+                    <p id="selected-date">Please select a date first</p>
+                    <div class="time-slots" id="time-slots">
+                        <!-- Time slots will be generated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="booking-form">
+                <h2 class="section-title">Booking Details</h2>
+                <form id="booking-form">
+                    <div class="form-group">
+                        <label for="guest-name">Full Name</label>
+                        <input type="text" id="guest-name" required placeholder="Enter your full name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="guest-email">Email Address</label>
+                        <input type="email" id="guest-email" required placeholder="Enter your email">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="guest-phone">Phone Number</label>
+                        <input type="tel" id="guest-phone" required placeholder="Enter your phone number">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Number of Guests</label>
+                        <div class="guest-counters">
+                            <div class="counter-container">
+                                <div class="counter-title">Adults</div>
+                                <div class="counter-subtitle">Age 13+</div>
+                                <div class="people-counter">
+                                    <button type="button" class="counter-btn" id="decrease-adults">-</button>
+                                    <div class="counter-display" id="adults-count">1</div>
+                                    <button type="button" class="counter-btn" id="increase-adults">+</button>
+                                </div>
+                            </div>
+                            <div class="counter-container">
+                                <div class="counter-title">Children</div>
+                                <div class="counter-subtitle">Below 12 years</div>
+                                <div class="people-counter">
+                                    <button type="button" class="counter-btn" id="decrease-children">-</button>
+                                    <div class="counter-display" id="children-count">0</div>
+                                    <button type="button" class="counter-btn" id="increase-children">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Guest Details Section -->
+                    <div class="guest-details">
+                        <div class="guest-details-header">
+                            <h3>Guest Details</h3>
+                        </div>
+                        <ul class="guest-list" id="guest-list">
+                            <!-- Guest items will be added here -->
+                        </ul>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="special-requests">Special Requests (Optional)</label>
+                        <textarea id="special-requests" rows="3" placeholder="Any special requirements or requests"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full" id="book-btn" disabled>
+                        <i class="ri-calendar-check-line"></i> Book Appointment
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal" id="confirmation-modal">
+        <div class="modal-content">
+            <button class="close-btn" id="close-modal">&times;</button>
+            <div class="modal-header">
+                <h2>Booking Confirmed!</h2>
+                <p>Your hotel reservation has been successfully booked</p>
+            </div>
+            <div class="modal-body">
+                <p>Thank you for your booking. Here are your reservation details:</p>
+                <div class="booking-details" id="booking-details">
+                    <!-- Booking details will be inserted here -->
+                </div>
+                <div class="confirmation-message">
+                    <i class="ri-mail-send-line"></i>
+                    <h3>Confirmation Sent</h3>
+                    <p>A confirmation email and SMS have been sent to your provided contact details.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="print-btn">
+                    <i class="ri-printer-line"></i> Print Receipt
+                </button>
+                <button class="btn btn-primary" id="new-booking-btn">
+                    <i class="ri-add-line"></i> New Booking
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up event listeners
+            document.getElementById('booking-form').addEventListener('submit', handleBookingSubmit);
+            document.getElementById('close-modal').addEventListener('click', closeModal);
+            document.getElementById('print-btn').addEventListener('click', printBookingDetails);
+            document.getElementById('new-booking-btn').addEventListener('click', resetForm);
+            document.getElementById('detect-location').addEventListener('click', detectLocation);
+            
+            // People counter functionality
+            document.getElementById('increase-adults').addEventListener('click', () => updateGuestCount('adults', 1));
+            document.getElementById('decrease-adults').addEventListener('click', () => updateGuestCount('adults', -1));
+            document.getElementById('increase-children').addEventListener('click', () => updateGuestCount('children', 1));
+            document.getElementById('decrease-children').addEventListener('click', () => updateGuestCount('children', -1));
+            
+            // Room type selection
+            setupRoomTypeSelection();
+            
+            // Initialize guest list
+            updateGuestList();
+
+            // Show initial message
+            document.getElementById('room-selection-message').style.display = 'block';
+        });
+
+        // Calendar functionality
+        let currentDate = new Date();
+        let selectedDate = null;
+        let selectedTimeSlot = null;
+        let adultsCount = 1;
+        let childrenCount = 0;
+        let selectedRoomType = '';
+        let guests = [];
+
+        // Room type selection functionality
+        function setupRoomTypeSelection() {
+            const roomOptions = document.querySelectorAll('.room-option');
+            
+            roomOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remove selected class from all options
+                    roomOptions.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                    
+                    // Update the hidden input value
+                    selectedRoomType = this.getAttribute('data-type');
+                    document.getElementById('selected-room-type').value = selectedRoomType;
+                    
+                    // Show loading state
+                    showLoadingState();
+                    
+                    // After a short delay, show availability
+                    setTimeout(() => {
+                        showAvailabilityForRoomType(selectedRoomType);
+                    }, 1000);
+                });
+            });
+        }
+
+        function showLoadingState() {
+            document.getElementById('room-selection-message').innerHTML = 
+                '<i class="ri-loader-4-line"></i> Checking availability for selected room type...';
+        }
+
+        function showAvailabilityForRoomType(roomType) {
+            // Hide the selection message
+            document.getElementById('room-selection-message').style.display = 'none';
+            
+            // Show the availability section
+            document.getElementById('availability-section').style.display = 'block';
+            
+            // Update the room type name in the section title
+            const roomTypeNames = {
+                'meeting-room': 'Standard Meeting Room',
+                'events-room': 'Events Room',
+                'vip-meeting-room': 'VIP Meeting Room',
+                'interview-room': 'Interview Room',
+                'room-with-bedroom': 'Room with Bedroom',
+                'conference-room': 'Conference Room',
+                'training-room': 'Training Room',
+                'office-space': 'Office Space'
+            };
+            
+            document.getElementById('selected-room-type-name').textContent = roomTypeNames[roomType];
+            
+            // Initialize calendar with availability for this room type
+            initializeCalendar();
+            
+            // Initialize with today's date
+            selectDate(new Date());
+        }
+
+        function initializeCalendar() {
+            renderCalendar(currentDate);
+        }
+
+        function renderCalendar(date) {
+            const calendarEl = document.getElementById('calendar');
+            const year = date.getFullYear();
+            const month = date.getMonth();
+            
+            // Create calendar header
+            const monthNames = ["January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"];
+            
+            const calendarHTML = `
+                <div class="calendar-header">
+                    <h3>${monthNames[month]} ${year}</h3>
+                    <div class="calendar-nav">
+                        <button id="prev-month"><i class="ri-arrow-left-s-line"></i></button>
+                        <button id="next-month"><i class="ri-arrow-right-s-line"></i></button>
+                    </div>
+                </div>
+                <div class="calendar-grid">
+                    <div class="calendar-day-header">Sun</div>
+                    <div class="calendar-day-header">Mon</div>
+                    <div class="calendar-day-header">Tue</div>
+                    <div class="calendar-day-header">Wed</div>
+                    <div class="calendar-day-header">Thu</div>
+                    <div class="calendar-day-header">Fri</div>
+                    <div class="calendar-day-header">Sat</div>
+                </div>
+                <div class="calendar-grid" id="calendar-days">
+                    <!-- Days will be populated by JavaScript -->
+                </div>
+            `;
+            
+            calendarEl.innerHTML = calendarHTML;
+            
+            // Populate days
+            populateCalendarDays(year, month);
+            
+            // Add event listeners for navigation
+            document.getElementById('prev-month').addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() - 1);
+                renderCalendar(currentDate);
+            });
+            
+            document.getElementById('next-month').addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                renderCalendar(currentDate);
+            });
+        }
+
+        function populateCalendarDays(year, month) {
+            const daysContainer = document.getElementById('calendar-days');
+            daysContainer.innerHTML = '';
+            
+            // Get first day of month and number of days
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            // Add empty cells for days before the first day of the month
+            for (let i = 0; i < firstDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.classList.add('calendar-day', 'disabled');
+                daysContainer.appendChild(emptyDay);
+            }
+            
+            // Add days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayEl = document.createElement('div');
+                dayEl.classList.add('calendar-day');
+                dayEl.textContent = day;
+                
+                const date = new Date(year, month, day);
+                
+                // Check if date is in the past
+                if (date < today) {
+                    dayEl.classList.add('disabled');
+                } else {
+                    // Check if date is today
+                    if (date.getTime() === today.getTime()) {
+                        dayEl.classList.add('today');
+                    }
+                    
+                    // Check if date is selected
+                    if (selectedDate && date.getTime() === selectedDate.getTime()) {
+                        dayEl.classList.add('selected');
+                    }
+                    
+                    // Check availability based on room type
+                    const isAvailable = checkDateAvailability(date, selectedRoomType);
+                    if (isAvailable) {
+                        dayEl.classList.add('available');
+                    } else {
+                        dayEl.classList.add('unavailable');
+                    }
+                    
+                    if (isAvailable) {
+                        dayEl.addEventListener('click', () => selectDate(date));
+                    }
+                }
+                
+                daysContainer.appendChild(dayEl);
+            }
+        }
+
+        function checkDateAvailability(date, roomType) {
+            // Simulate availability based on room type and date
+            // In a real app, this would be an API call
+            
+            const dayOfWeek = date.getDay(); // 0 = Sunday, 6 = Saturday
+            const dayOfMonth = date.getDate();
+            
+            // Different availability patterns for different room types
+            switch(roomType) {
+                case 'meeting-room':
+                    // Meeting rooms are available on weekdays
+                    return dayOfWeek !== 0 && dayOfWeek !== 6;
+                case 'events-room':
+                    // Events rooms are available on weekends and some weekdays
+                    return dayOfWeek === 0 || dayOfWeek === 6 || dayOfMonth % 3 === 0;
+                case 'vip-meeting-room':
+                    // VIP rooms have limited availability
+                    return dayOfMonth % 4 === 0;
+                case 'interview-room':
+                    // Interview rooms available on weekdays
+                    return dayOfWeek !== 0 && dayOfWeek !== 6;
+                case 'room-with-bedroom':
+                    // Rooms with bedrooms available most days
+                    return dayOfMonth % 5 !== 0;
+                case 'conference-room':
+                    // Conference rooms available on specific days
+                    return dayOfWeek === 1 || dayOfWeek === 3 || dayOfWeek === 5; // Mon, Wed, Fri
+                case 'training-room':
+                    // Training rooms available on weekdays
+                    return dayOfWeek !== 0 && dayOfWeek !== 6;
+                case 'office-space':
+                    // Office space available most days
+                    return dayOfMonth % 6 !== 0;
+                default:
+                    return true;
+            }
+        }
+
+        function selectDate(date) {
+            selectedDate = date;
+            selectedTimeSlot = null;
+            
+            // Update UI
+            const dateString = date.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            document.getElementById('selected-date').textContent = `Selected: ${dateString}`;
+            
+            // Enable/disable book button
+            document.getElementById('book-btn').disabled = true;
+            
+            // Render time slots for selected date
+            renderTimeSlots(date);
+            
+            // Re-render calendar to show selected date
+            renderCalendar(currentDate);
+        }
+
+        function renderTimeSlots(date) {
+            const slotsContainer = document.getElementById('time-slots');
+            slotsContainer.innerHTML = '';
+            
+            // Generate time slots (9 AM to 5 PM)
+            const timeSlots = [];
+            for (let hour = 9; hour <= 17; hour++) {
+                timeSlots.push({
+                    time: `${hour}:00`,
+                    available: checkTimeSlotAvailability(date, `${hour}:00`, selectedRoomType)
+                });
+            }
+            
+            // Get current time for comparison
+            const now = new Date();
+            const selectedDateTime = new Date(date);
+            
+            timeSlots.forEach(slot => {
+                const slotEl = document.createElement('div');
+                slotEl.classList.add('time-slot');
+                
+                // Check if this time slot is in the past for the selected date
+                const [hours] = slot.time.split(':').map(Number);
+                selectedDateTime.setHours(hours, 0, 0, 0);
+                
+                if (selectedDateTime < now) {
+                    slotEl.classList.add('past');
+                    slotEl.textContent = slot.time;
+                } else if (!slot.available) {
+                    slotEl.classList.add('booked');
+                    slotEl.textContent = slot.time;
+                } else {
+                    slotEl.classList.add('available');
+                    slotEl.textContent = slot.time;
+                    slotEl.addEventListener('click', () => selectTimeSlot(slotEl, slot.time));
+                }
+                
+                slotsContainer.appendChild(slotEl);
+            });
+        }
+
+        function checkTimeSlotAvailability(date, time, roomType) {
+            // Simulate time slot availability based on room type and time
+            // In a real app, this would be an API call
+            
+            const hour = parseInt(time.split(':')[0]);
+            
+            // Different availability patterns for different room types
+            switch(roomType) {
+                case 'meeting-room':
+                    // Meeting rooms available during business hours
+                    return hour >= 9 && hour <= 17;
+                case 'events-room':
+                    // Events rooms available in the evening
+                    return hour >= 14 && hour <= 22;
+                case 'vip-meeting-room':
+                    // VIP rooms available during prime hours
+                    return hour >= 10 && hour <= 16;
+                case 'interview-room':
+                    // Interview rooms available morning and afternoon
+                    return (hour >= 9 && hour <= 12) || (hour >= 14 && hour <= 17);
+                case 'room-with-bedroom':
+                    // Rooms with bedrooms available all day
+                    return true;
+                case 'conference-room':
+                    // Conference rooms available during business hours
+                    return hour >= 9 && hour <= 17;
+                case 'training-room':
+                    // Training rooms available during business hours
+                    return hour >= 9 && hour <= 17;
+                case 'office-space':
+                    // Office space available during business hours
+                    return hour >= 8 && hour <= 18;
+                default:
+                    return true;
+            }
+        }
+
+        function selectTimeSlot(slotEl, time) {
+            // Reset previously selected slot
+            document.querySelectorAll('.time-slot.selected').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // Select new slot
+            slotEl.classList.add('selected');
+            selectedTimeSlot = time;
+            
+            // Enable book button
+            document.getElementById('book-btn').disabled = false;
+        }
+
+        // People counter functionality
+        function updateGuestCount(type, change) {
+            if (type === 'adults') {
+                const newCount = adultsCount + change;
+                if (newCount >= 1 && newCount <= 6) {
+                    adultsCount = newCount;
+                    document.getElementById('adults-count').textContent = adultsCount;
+                }
+            } else if (type === 'children') {
+                const newCount = childrenCount + change;
+                if (newCount >= 0 && newCount <= 4) {
+                    childrenCount = newCount;
+                    document.getElementById('children-count').textContent = childrenCount;
+                }
+            }
+            
+            // Update button states
+            document.getElementById('decrease-adults').disabled = adultsCount <= 1;
+            document.getElementById('increase-adults').disabled = adultsCount >= 6;
+            document.getElementById('decrease-children').disabled = childrenCount <= 0;
+            document.getElementById('increase-children').disabled = childrenCount >= 4;
+            
+            // Update guest list
+            updateGuestList();
+        }
+
+        // Guest management
+        function updateGuestList() {
+            const guestList = document.getElementById('guest-list');
+            guestList.innerHTML = '';
+            
+            guests = [];
+            
+            // Add adults
+            for (let i = 0; i < adultsCount; i++) {
+                const guestId = i + 1;
+                const guestName = i === 0 ? 'Primary Guest' : `Adult ${guestId}`;
+                const guestAge = Math.floor(Math.random() * 50) + 18;
+                
+                guests.push({
+                    id: guestId,
+                    name: guestName,
+                    age: guestAge,
+                    type: 'adult'
+                });
+            }
+            
+            // Add children
+            for (let i = 0; i < childrenCount; i++) {
+                const guestId = adultsCount + i + 1;
+                const guestName = `Child ${i + 1}`;
+                const guestAge = Math.floor(Math.random() * 11) + 1;
+                
+                guests.push({
+                    id: guestId,
+                    name: guestName,
+                    age: guestAge,
+                    type: 'child'
+                });
+            }
+            
+            // Render guest list
+            guests.forEach(guest => {
+                const guestEl = document.createElement('li');
+                guestEl.classList.add('guest-item');
+                
+                guestEl.innerHTML = `
+                    <div class="guest-info">
+                        <div class="guest-avatar">${guest.name.charAt(0)}</div>
+                        <div>
+                            <div class="guest-name">${guest.name}</div>
+                            <div class="guest-age">${guest.age} years old</div>
+                        </div>
+                    </div>
+                    <div class="guest-type ${guest.type}">${guest.type === 'adult' ? 'Adult' : 'Child (<12)'}</div>
+                `;
+                
+                guestList.appendChild(guestEl);
+            });
+        }
+
+        // Location detection
+        function detectLocation() {
+            alert('Location detection would be implemented here. For demo purposes, we\'re showing nearby hotels.');
+            
+            // In a real implementation, this would use the Geolocation API
+            // navigator.geolocation.getCurrentPosition(successCallback, errorCallback);
+        }
+
+        function handleBookingSubmit(e) {
+            e.preventDefault();
+            
+            if (!selectedDate || !selectedTimeSlot) {
+                alert('Please select a date and time slot');
+                return;
+            }
+            
+            // Get form data
+            const formData = {
+                name: document.getElementById('guest-name').value,
+                email: document.getElementById('guest-email').value,
+                phone: document.getElementById('guest-phone').value,
+                adults: adultsCount,
+                children: childrenCount,
+                roomType: selectedRoomType,
+                guestDetails: guests,
+                requests: document.getElementById('special-requests').value,
+                date: selectedDate.toLocaleDateString('en-US', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                }),
+                time: selectedTimeSlot
+            };
+            
+            // Show confirmation modal
+            showConfirmationModal(formData);
+            
+            // Simulate sending confirmation email/SMS
+            sendConfirmation(formData);
+        }
+
+        function showConfirmationModal(bookingData) {
+            const modal = document.getElementById('confirmation-modal');
+            const detailsContainer = document.getElementById('booking-details');
+            
+            // Format room type for display
+            const roomTypeNames = {
+                'meeting-room': 'Standard Meeting Room',
+                'events-room': 'Events Room',
+                'vip-meeting-room': 'VIP Meeting Room',
+                'interview-room': 'Interview Room',
+                'room-with-bedroom': 'Room with Bedroom',
+                'conference-room': 'Conference Room',
+                'training-room': 'Training Room',
+                'office-space': 'Office Space'
+            };
+            
+            // Generate guest details HTML
+            let guestDetailsHTML = '';
+            bookingData.guestDetails.forEach(guest => {
+                guestDetailsHTML += `
+                    <div class="detail-item">
+                        <span class="detail-label">${guest.name}:</span>
+                        <span>${guest.age} years old (${guest.type})</span>
+                    </div>
+                `;
+            });
+            
+            // Populate booking details
+            detailsContainer.innerHTML = `
+                <div class="detail-item">
+                    <span class="detail-label">Hotel:</span>
+                    <span>Grand Plaza Hotel</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Name:</span>
+                    <span>${bookingData.name}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Email:</span>
+                    <span>${bookingData.email}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Phone:</span>
+                    <span>${bookingData.phone}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Room Type:</span>
+                    <span>${roomTypeNames[bookingData.roomType]}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Number of Adults:</span>
+                    <span>${bookingData.adults}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Number of Children:</span>
+                    <span>${bookingData.children}</span>
+                </div>
+                ${guestDetailsHTML}
+                <div class="detail-item">
+                    <span class="detail-label">Check-in Date:</span>
+                    <span>${bookingData.date}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Check-in Time:</span>
+                    <span>${bookingData.time}</span>
+                </div>
+                ${bookingData.requests ? `
+                <div class="detail-item">
+                    <span class="detail-label">Special Requests:</span>
+                    <span>${bookingData.requests}</span>
+                </div>
+                ` : ''}
+                <div class="detail-item">
+                    <span class="detail-label">Confirmation #:</span>
+                    <span>${generateConfirmationNumber()}</span>
+                </div>
+            `;
+            
+            // Show modal
+            modal.style.display = 'flex';
+        }
+
+        function sendConfirmation(bookingData) {
+            // In a real application, this would send an actual email/SMS
+            console.log(`Confirmation sent to ${bookingData.email} and ${bookingData.phone}`);
+            console.log('Booking details:', bookingData);
+            
+            // Simulate API call
+            setTimeout(() => {
+                console.log('Email and SMS confirmation sent successfully!');
+            }, 1000);
+        }
+
+        function closeModal() {
+            document.getElementById('confirmation-modal').style.display = 'none';
+        }
+
+        function printBookingDetails() {
+            window.print();
+        }
+
+        function resetForm() {
+            document.getElementById('booking-form').reset();
+            closeModal();
+            
+            // Reset selection
+            selectedDate = null;
+            selectedTimeSlot = null;
+            adultsCount = 1;
+            childrenCount = 0;
+            selectedRoomType = '';
+            guests = [];
+            
+            // Update UI
+            document.getElementById('selected-date').textContent = 'Please select a date first';
+            document.getElementById('time-slots').innerHTML = '';
+            document.getElementById('book-btn').disabled = true;
+            document.getElementById('adults-count').textContent = '1';
+            document.getElementById('children-count').textContent = '0';
+            document.getElementById('selected-room-type').value = '';
+            
+            // Reset room type selection
+            document.querySelectorAll('.room-option').forEach(opt => opt.classList.remove('selected'));
+            
+            // Hide availability section and show room selection message
+            document.getElementById('availability-section').style.display = 'none';
+            document.getElementById('room-selection-message').style.display = 'block';
+            document.getElementById('room-selection-message').innerHTML = 
+                '<i class="ri-information-line"></i> Please select a room type to view available dates and time slots';
+            
+            updateGuestList();
+        }
+
+        function generateConfirmationNumber() {
+            return 'H' + Math.floor(100000 + Math.random() * 900000);
+        }
+    </script>
+</body>
+</html>

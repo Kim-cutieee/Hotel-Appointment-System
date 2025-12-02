@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExecutiveSpace - Meeting & Event Appointment</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: rgb(57, 14, 16);
+            --primary-light: #2d4a80;
+            --accent: #d4af37;
+            --accent-light: #f0c967;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --success: #28a745;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            color: var(--light);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: rgba(57, 14, 16, 0.9);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--accent), #fff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo-icon {
+            font-size: 2.8rem;
+            color: var(--accent);
+            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.3));
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 8px 16px;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        nav a::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: var(--accent);
+            transition: left 0.3s ease;
+        }
+
+        nav a:hover::before {
+            left: 0;
+        }
+
+        nav a:hover {
+            color: var(--accent);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), 
+                        url('https://images.unsplash.com/photo-1497366811353-6870744d04b2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            padding: 6rem 0;
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(57, 14, 16, 0.3), rgba(212, 175, 55, 0.2));
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h2 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+            font-family: 'Playfair Display', serif;
+            color: var(--accent);
+        }
+
+        .hero p {
+            font-size: 1.4rem;
+            margin: 0 auto 3rem;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
+            line-height: 1.8;
+        }
+
+        .btn-hero {
+            background: linear-gradient(45deg, var(--accent), var(--accent-light));
+            color: var(--dark);
+            padding: 16px 40px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-hero:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(212, 175, 55, 0.6);
+            color: var(--dark);
+        }
+
+        /* Sliding Picture Gallery Section */
+        .gallery-section {
+            padding: 4rem 0;
+            background: rgba(15, 15, 35, 0.5);
+            margin: 3rem 0;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gallery-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 48%, rgba(255, 255, 255, 0.03) 50%, transparent 52%),
+                        linear-gradient(-45deg, transparent 48%, rgba(255, 255, 255, 0.03) 50%, transparent 52%);
+            background-size: 30px 30px;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        .gallery-title {
+            text-align: center;
+            font-size: 2.8rem;
+            margin-bottom: 3rem;
+            color: var(--accent);
+            font-family: 'Playfair Display', serif;
+            position: relative;
+        }
+
+        .gallery-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        /* Gallery with transparent side */
+        .gallery-master {
+            display: flex;
+            width: 100%;
+            height: 600px;
+            margin-bottom: 40px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        /* Transparent side panel */
+        .transparent-master {
+            width: 40%;
+            height: 100%;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid var(--glass-border);
+            z-index: 2;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .transparent-master::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(45deg, transparent 48%, rgba(255, 255, 255, 0.05) 50%, transparent 52%),
+                linear-gradient(-45deg, transparent 48%, rgba(255, 255, 255, 0.05) 50%, transparent 52%);
+            background-size: 30px 30px;
+            opacity: 0.2;
+            z-index: -1;
+        }
+
+        .side-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: var(--accent);
+            margin-bottom: 25px;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .side-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 5px;
+            background: linear-gradient(to bottom, var(--primary), var(--accent));
+            border-radius: 5px;
+        }
+
+        .vietnamese-text {
+            font-size: 1.8rem;
+            line-height: 1.6;
+            color: #fff;
+            margin-bottom: 30px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 15px;
+            border-left: 5px solid var(--primary);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .translation {
+            font-size: 1.1rem;
+            color: #b0b7d6;
+            line-height: 1.6;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid var(--accent);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Picture slider */
+        .picture-master {
+            width: 60%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slider-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .slider {
+            display: flex;
+            width: 400%;
+            height: 100%;
+            transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .slide {
+            width: 25%;
+            height: 100%;
+            position: relative;
+        }
+
+        .slide-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.9);
+            transition: filter 0.5s ease;
+        }
+
+        .slide:hover .slide-img {
+            filter: brightness(1.1);
+        }
+
+        .slide-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(15, 15, 35, 0.7) 0%, transparent 100%);
+            z-index: 1;
+        }
+
+        .slide-number {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: rgba(0, 0, 0, 0.5);
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            z-index: 2;
+            border: 2px solid var(--glass-border);
+        }
+
+        /* Gallery Controls */
+        .gallery-controls {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .gallery-btn {
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(57, 14, 16, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gallery-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 12px 25px rgba(57, 14, 16, 0.6);
+        }
+
+        .gallery-indicators {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .gallery-indicator {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--glass);
+            cursor: pointer;
+            transition: all 0.4s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gallery-indicator::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            transition: left 0.5s ease;
+        }
+
+        .gallery-indicator.active::before {
+            left: 0;
+        }
+
+        .gallery-indicator.active {
+            transform: scale(1.3);
+            box-shadow: 0 0 15px var(--accent);
+        }
+
+        /* Main Dashboard */
+        .dashboard {
+            padding: 3rem 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--accent);
+            position: relative;
+            font-size: 2.5rem;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            margin: 15px auto;
+            border-radius: 2px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.4s, box-shadow 0.4s;
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h3 {
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.8rem;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            color: var(--accent);
+        }
+
+        .guide-steps {
+            list-style: none;
+            counter-reset: step-counter;
+        }
+
+        .guide-steps li {
+            margin-bottom: 1.5rem;
+            padding-left: 3.5rem;
+            position: relative;
+            color: #e0e0e0;
+        }
+
+        .guide-steps li:before {
+            counter-increment: step-counter;
+            content: counter(step-counter);
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .terms-content {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 15px;
+        }
+
+        .terms-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .terms-content::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+
+        .terms-content::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+
+        .terms-content p {
+            margin-bottom: 1.2rem;
+            color: #d0d0d0;
+            line-height: 1.6;
+        }
+
+        .terms-content strong {
+            color: var(--accent);
+        }
+
+        .auth-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 16px 25px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 1.1rem;
+        }
+
+        .btn-login {
+            background: linear-gradient(45deg, var(--primary), #8b0000);
+            color: white;
+            box-shadow: 0 5px 15px rgba(57, 14, 16, 0.4);
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(45deg, #8b0000, var(--primary));
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(57, 14, 16, 0.6);
+        }
+
+        .btn-register {
+            background: transparent;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.2);
+        }
+
+        .btn-register:hover {
+            background: rgba(212, 175, 55, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 4rem 0;
+        }
+
+        .feature-card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transition: transform 0.4s, box-shadow 0.4s;
+            border: 1px solid var(--glass-border);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+        }
+
+        .feature-card h4 {
+            color: var(--accent);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .feature-card p {
+            color: #d0d0d0;
+            line-height: 1.6;
+        }
+
+        footer {
+            background: rgba(57, 14, 16, 0.9);
+            color: white;
+            padding: 4rem 0 2rem;
+            margin-top: 5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.4rem;
+            color: var(--accent);
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-section h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--accent);
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 1rem;
+        }
+
+        .footer-section a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s;
+            display: inline-block;
+            padding: 5px 0;
+        }
+
+        .footer-section a:hover {
+            color: var(--accent);
+            transform: translateX(5px);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 1.5rem;
+        }
+
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transition: all 0.3s;
+            color: white;
+            text-decoration: none;
+        }
+
+        .social-links a:hover {
+            background: var(--accent);
+            color: var(--dark);
+            transform: translateY(-5px);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .gallery-master {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .transparent-master {
+                width: 100%;
+                height: 400px;
+                border-right: none;
+                border-bottom: 1px solid var(--glass-border);
+            }
+            
+            .picture-master {
+                width: 100%;
+                height: 500px;
+            }
+            
+            .hero h2 {
+                font-size: 2.8rem;
+            }
+            
+            .vietnamese-text {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 20px;
+            }
+            
+            .hero h2 {
+                font-size: 2.2rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .gallery-title {
+                font-size: 2.2rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+            
+            .vietnamese-text {
+                font-size: 1.3rem;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo h1 {
+                font-size: 1.8rem;
+            }
+            
+            .hero {
+                padding: 4rem 0;
+            }
+            
+            .hero h2 {
+                font-size: 1.8rem;
+            }
+            
+            .btn-hero {
+                padding: 14px 30px;
+                font-size: 1rem;
+            }
+            
+            .gallery-master {
+                border-radius: 15px;
+            }
+            
+            .transparent-master {
+                padding: 30px 20px;
+                height: 350px;
+            }
+            
+            .picture-master {
+                height: 350px;
+            }
+            
+            .vietnamese-text {
+                font-size: 1.1rem;
+            }
+            
+            .card {
+                padding: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon"><i class="fas fa-building"></i></span>
+                    <h1>AppointMe!</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#gallery">Gallery</a></li>
+                        <li><a href="#booking">Booking</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h2>Hotel Vibes Are Always The Best Vibes</h2>
+            <p>Secure exclusive meeting venues for your corporate events, board meetings, and high-level business gatherings with our streamlined booking system.</p>
+            <a href="#booking" class="btn-hero">
+                <i class="fas fa-calendar-check"></i> Book Now
+            </a>
+        </div>
+    </section>
+
+    <!-- Sliding Picture Gallery Section -->
+    <section class="gallery-section" id="gallery">
+        <div class="container">
+            <h2 class="gallery-title">Our Premium Venues Gallery</h2>
+            
+            <div class="gallery-master">
+                <!-- Transparent side with text -->
+                <div class="transparent-master">
+                    <h2 class="side-title">Executive Excellence</h2>
+                    <div class="vietnamese-text">
+                        Tính ru anh di chay pho, chua kip chay<br>
+                        pho thì anhchay mat tieu
+                    </div>
+                    <div class="translation">
+                        <strong>Translation:</strong> "I was about to ask you to go for a walk, but before we could go, you already ran away and got lost."
+                    </div>
+                </div>
+                
+                <!-- Picture slider -->
+                <div class="picture-master">
+                    <div class="slider-container">
+                        <div class="slider" id="slider">
+                            <!-- Slide 1 -->
+                            <div class="slide">
+                                <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Executive Boardroom" class="slide-img">
+                                <div class="slide-overlay"></div>
+                                <div class="slide-number">01</div>
+                            </div>
+                            
+                            <!-- Slide 2 -->
+                            <div class="slide">
+                                <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Conference Hall" class="slide-img">
+                                <div class="slide-overlay"></div>
+                                <div class="slide-number">02</div>
+                            </div>
+                            
+                            <!-- Slide 3 -->
+                            <div class="slide">
+                                <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2069&q=80" alt="Meeting Room" class="slide-img">
+                                <div class="slide-overlay"></div>
+                                <div class="slide-number">03</div>
+                            </div>
+                            
+                            <!-- Slide 4 -->
+                            <div class="slide">
+                                <img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2074&q=80" alt="Event Space" class="slide-img">
+                                <div class="slide-overlay"></div>
+                                <div class="slide-number">04</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="gallery-controls">
+                <button class="gallery-btn" id="prev-btn">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="gallery-btn" id="next-btn">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+            
+            <div class="gallery-indicators" id="indicators">
+                <div class="gallery-indicator active" data-index="0"></div>
+                <div class="gallery-indicator" data-index="1"></div>
+                <div class="gallery-indicator" data-index="2"></div>
+                <div class="gallery-indicator" data-index="3"></div>
+            </div>
+        </div>
+    </section>
+
+    <main class="dashboard" id="booking">
+        <div class="container">
+            <h2 class="section-title">Follow Me!</h2>
+
+            <div class="content-grid">
+                <section class="card">
+                    <h3><span class="card-icon"><i class="fas fa-calendar-check"></i></span> Appointment Process</h3>
+                    <ol class="guide-steps">
+                        <li>Select your preferred meeting venue and date for your appointment.</li>
+                        <li>Choose the type of event (board meeting, conference, etc.)</li>
+                        <li>Specify your requirements (capacity, amenities, duration)</li>
+                        <li>Review available time slots and pricing</li>
+                        <li>Confirm your booking with secure payment</li>
+                        <li>Receive confirmation and appointment details</li>
+                    </ol>
+                </section>
+
+                <section class="card">
+                    <h3><span class="card-icon"><i class="fas fa-file-contract"></i></span> Terms & Conditions</h3>
+                    <div class="terms-content">
+                        <p><strong>Reservation Policy:</strong> All venue bookings require confirmation. A 50% deposit is required to secure your reservation.</p>
+                        <p><strong>Cancellation Policy:</strong> Cancellations made 14+ days in advance receive full refund. 7-14 days: 50% refund. Less than 7 days: no refund.</p>
+                        <p><strong>Payment:</strong> We accept online payment using GCash and through Counter Payment process.</p>
+                        <p><strong>Venue Access:</strong> Access to the venue is provided 1 hour before your scheduled event for setup.</p>
+                        <p><strong>Additional Services:</strong> AV equipment, catering, and other services must be arranged at least 72 hours in advance.</p>
+                        <p><strong>Damage Policy:</strong> Clients are responsible for any damage to the venue or equipment during their event.</p>
+                        <p><strong>Privacy:</strong> All client information and appointment details are kept strictly confidential.</p>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <h3><span class="card-icon"><i class="fas fa-user-tie"></i></span> User Access</h3>
+                    <div class="auth-buttons">
+                        <a href="login.html" class="btn btn-login">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                        <a href="register_choices.html" class="btn btn-register">
+                            <i class="fas fa-user-plus"></i> Create Account
+                        </a>
+                    </div>
+                    <p style="margin-top: 1.5rem; font-size: 0.95rem; color: #b0b7d6; text-align: center;">
+                        New to AppointMe? Register your account to access premium meeting venues and events.
+                    </p>
+                </section>
+            </div>
+
+            <h2 class="section-title" id="features">Why Choose Our Hotel?</h2>
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-lock"></i></div>
+                    <h4>Exclusive Access</h4>
+                    <p>Premium venues reserved exclusively for executive clients and VIP events with enhanced security protocols.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-desktop"></i></div>
+                    <h4>State-of-the-Art Technology</h4>
+                    <p>Advanced audio-visual systems, high-speed internet, and cutting-edge presentation equipment for seamless meetings.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-user-shield"></i></div>
+                    <h4>Privacy & Confidentiality</h4>
+                    <p>Secure environments with strict privacy protocols, soundproof rooms, and dedicated entrances for sensitive meetings.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-concierge-bell"></i></div>
+                    <h4>Dedicated Support</h4>
+                    <p>Personal event coordinator and technical support available throughout your event to ensure everything runs smoothly.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>ExecutiveSpace</h3>
+                    <p style="color: #ddd; line-height: 1.6; margin-bottom: 1.5rem;">Premium meeting venues for corporate events, board meetings, and VIP business gatherings.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Our Venues</h3>
+                    <ul>
+                        <li><a href="#">Boardrooms</a></li>
+                        <li><a href="#">Conference Centers</a></li>
+                        <li><a href="#">Executive Suites</a></li>
+                        <li><a href="#">Training Facilities</a></li>
+                        <li><a href="#">Event Halls</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Services</h3>
+                    <ul>
+                        <li><a href="#">Event Planning</a></li>
+                        <li><a href="#">AV Equipment</a></li>
+                        <li><a href="#">Corporate Catering</a></li>
+                        <li><a href="#">Transportation</a></li>
+                        <li><a href="#">Technical Support</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li><i class="fas fa-envelope"></i> tekimryza@gmail.com</li>
+                        <li><i class="fas fa-phone"></i> 09668395313</li>
+                        <li><i class="fas fa-map-marker-alt"></i> Fullbright College</li>
+                        <li><i class="fas fa-clock"></i> Mon-Fri: 8AM-8PM</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 AppointMe! - Hotel Appointment Booking System. All rights reserved.</p>
+                <p style="margin-top: 10px;">Designed with <i class="fas fa-heart" style="color: #ff6b6b;"></i> for exceptional meeting experiences</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Gallery slider functionality
+            const slider = document.getElementById('slider');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const indicators = document.querySelectorAll('.gallery-indicator');
+            const slideNumbers = document.querySelectorAll('.slide-number');
+            let currentSlide = 0;
+            const totalSlides = 4;
+            
+            // Function to update slider position
+            function updateSlider() {
+                slider.style.transform = `translateX(-${currentSlide * 25}%)`;
+                
+                // Update indicators
+                indicators.forEach((indicator, index) => {
+                    if (index === currentSlide) {
+                        indicator.classList.add('active');
+                    } else {
+                        indicator.classList.remove('active');
+                    }
+                });
+                
+                // Update slide numbers with animation
+                slideNumbers.forEach((number, index) => {
+                    if (index === currentSlide) {
+                        number.style.transform = 'scale(1.2)';
+                        number.style.color = 'var(--accent)';
+                    } else {
+                        number.style.transform = 'scale(1)';
+                        number.style.color = 'var(--light)';
+                    }
+                });
+            }
+            
+            // Next button click
+            nextBtn.addEventListener('click', function() {
+                currentSlide = (currentSlide + 1) % totalSlides;
+                updateSlider();
+                addButtonClickEffect(this);
+            });
+            
+            // Previous button click
+            prevBtn.addEventListener('click', function() {
+                currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+                updateSlider();
+                addButtonClickEffect(this);
+            });
+            
+            // Indicator click
+            indicators.forEach(indicator => {
+                indicator.addEventListener('click', function() {
+                    currentSlide = parseInt(this.getAttribute('data-index'));
+                    updateSlider();
+                    addButtonClickEffect(this);
+                });
+            });
+            
+            // Add click effect to buttons
+            function addButtonClickEffect(element) {
+                element.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    element.style.transform = '';
+                }, 150);
+            }
+            
+            // Auto-slide every 6 seconds
+            let slideInterval = setInterval(() => {
+                currentSlide = (currentSlide + 1) % totalSlides;
+                updateSlider();
+            }, 6000);
+            
+            // Pause auto-slide on hover
+            const pictureMaster = document.querySelector('.picture-master');
+            pictureMaster.addEventListener('mouseenter', () => {
+                clearInterval(slideInterval);
+            });
+            
+            pictureMaster.addEventListener('mouseleave', () => {
+                clearInterval(slideInterval);
+                slideInterval = setInterval(() => {
+                    currentSlide = (currentSlide + 1) % totalSlides;
+                    updateSlider();
+                }, 6000);
+            });
+            
+            // Keyboard navigation for gallery
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowRight') {
+                    currentSlide = (currentSlide + 1) % totalSlides;
+                    updateSlider();
+                    addButtonClickEffect(nextBtn);
+                } else if (e.key === 'ArrowLeft') {
+                    currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+                    updateSlider();
+                    addButtonClickEffect(prevBtn);
+                }
+            });
+            
+            // Initialize gallery
+            updateSlider();
+            
+            // Card animation on scroll
+            const cards = document.querySelectorAll('.card, .feature-card');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = 1;
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            cards.forEach(card => {
+                card.style.opacity = 0;
+                card.style.transform = 'translateY(30px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(card);
+            });
+            
+            // Smooth scrolling for navigation links
+            document.querySelectorAll('nav a, .btn-hero').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    if (targetId.startsWith('#')) {
+                        const targetElement = document.querySelector(targetId);
+                        if (targetElement) {
+                            window.scrollTo({
+                                top: targetElement.offsetTop - 80,
+                                behavior: 'smooth'
+                            });
+                        }
+                    }
+                });
+            });
+            
+            // Add scroll effect to header
+            window.addEventListener('scroll', function() {
+                const header = document.querySelector('header');
+                if (window.scrollY > 100) {
+                    header.style.background = 'rgba(57, 14, 16, 0.95)';
+                    header.style.backdropFilter = 'blur(15px)';
+                } else {
+                    header.style.background = 'rgba(57, 14, 16, 0.9)';
+                    header.style.backdropFilter = 'blur(10px)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

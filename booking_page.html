@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regus Meeting Room Booking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1a2b4c, #2c3e6e);
+            color: white;
+            padding: 25px;
+        }
+        
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo::before {
+            content: "🏢";
+            margin-right: 10px;
+            font-size: 28px;
+        }
+        
+        .help-text {
+            font-size: 15px;
+            opacity: 0.9;
+        }
+        
+        .progress-bar {
+            display: flex;
+            padding: 18px 25px;
+            background-color: #f0f4f8;
+            font-size: 15px;
+            color: #666;
+        }
+        
+        .step {
+            display: flex;
+            align-items: center;
+        }
+        
+        .step.active {
+            color: #0056b3;
+            font-weight: bold;
+        }
+        
+        .arrow {
+            margin: 0 15px;
+            color: #999;
+        }
+        
+        .form-container {
+            padding: 25px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            color: #1a2b4c;
+            border-bottom: 2px solid #eaeef5;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 18px;
+        }
+        
+        .form-field {
+            flex: 1;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 15px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+            background-color: white;
+            transition: all 0.3s;
+        }
+        
+        select:focus, input:focus {
+            border-color: #0056b3;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.1);
+        }
+        
+        .location-section {
+            margin-top: 25px;
+        }
+        
+        .location-input {
+            position: relative;
+        }
+        
+        .location-input input {
+            padding-right: 130px;
+        }
+        
+        .use-location {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #0056b3;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            background: #e6f0ff;
+            padding: 6px 12px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+        
+        .use-location:hover {
+            background: #d0e2ff;
+        }
+        
+        .search-btn {
+            background: linear-gradient(135deg, #0056b3, #007bff);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 16px;
+            width: 100%;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0, 86, 179, 0.3);
+        }
+        
+        .search-btn:hover {
+            background: linear-gradient(135deg, #004494, #0069d9);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 86, 179, 0.4);
+        }
+        
+        .search-icon {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+        
+        .room-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .room-option {
+            border: 2px solid #e0e6f0;
+            border-radius: 8px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 110px;
+        }
+        
+        .room-option:hover {
+            border-color: #0056b3;
+            background-color: #f5f9ff;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .room-option.selected {
+            border-color: #0056b3;
+            background: linear-gradient(135deg, #e6f0ff, #d0e2ff);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 86, 179, 0.2);
+        }
+        
+        .room-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .room-name {
+            font-weight: 500;
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .room-description {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #777;
+        }
+
+        /* Additional styles for the new form fields */
+        .date-input {
+            position: relative;
+        }
+
+        .date-input input {
+            padding-right: 40px;
+        }
+
+        .calendar-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-size: 18px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .progress-bar {
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+            }
+            
+            .arrow {
+                display: none;
+            }
+            
+            .room-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .room-option {
+                min-height: 100px;
+                padding: 12px 8px;
+            }
+            
+            .room-icon {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Hotel Appointment Booking</div>
+            <div class="help-text">Need help booking?<br>Call: 09668395313</div>
+        </header>
+        
+        <div class="progress-bar">
+            <div class="step active">Choose a room</div>
+            <div class="arrow">→</div>
+            <div class="step">Checkout</div>
+        </div>
+        
+        <div class="form-container">
+            <div class="section">
+                <h2 class="section-title">Space type required</h2>
+                
+                <div class="form-group">
+                    <label for="space-type">Select space type:</label>
+                    <select id="space-type">
+                        <option value="meeting-room">Standard Meeting Room</option>
+                        <option value="events-room">Events Room</option>
+                        <option value="vip-meeting-room">VIP Meeting Room</option>
+                        <option value="interview-room">Interview Room</option>
+                        <option value="room-with-bedroom">Room with Bedroom</option>
+                        <option value="conference-room">Conference Room</option>
+                        <option value="training-room">Training Room</option>
+                        <option value="office-space">Office Space</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Or select from options:</label>
+                    <div class="room-options">
+                        <div class="room-option" data-type="meeting-room">
+                            <div class="room-icon">📊</div>
+                            <div class="room-name">Standard Meeting</div>
+                            <div class="room-description">Up to 10 people</div>
+                        </div>
+                        <div class="room-option" data-type="events-room">
+                            <div class="room-icon">🎉</div>
+                            <div class="room-name">Events Room</div>
+                            <div class="room-description">Up to 50 people</div>
+                        </div>
+                        <div class="room-option" data-type="vip-meeting-room">
+                            <div class="room-icon">⭐</div>
+                            <div class="room-name">VIP Meeting</div>
+                            <div class="room-description">Executive style</div>
+                        </div>
+                        <div class="room-option" data-type="interview-room">
+                            <div class="room-icon">👔</div>
+                            <div class="room-name">Interview Room</div>
+                            <div class="room-description">Private & quiet</div>
+                        </div>
+                        <div class="room-option" data-type="room-with-bedroom">
+                            <div class="room-icon">🛏️</div>
+                            <div class="room-name">With Bedroom</div>
+                            <div class="room-description">Extended stays</div>
+                        </div>
+                        <div class="room-option" data-type="conference-room">
+                            <div class="room-icon">🎤</div>
+                            <div class="room-name">Conference Room</div>
+                            <div class="room-description">Large groups</div>
+                        </div>
+                        <div class="room-option" data-type="training-room">
+                            <div class="room-icon">👨‍🏫</div>
+                            <div class="room-name">Training Room</div>
+                            <div class="room-description">Workshops & seminars</div>
+                        </div>
+                        <div class="room-option" data-type="office-space">
+                            <div class="room-icon">💼</div>
+                            <div class="room-name">Office Space</div>
+                            <div class="room-description">Daily office rental</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">Booking Details</h2>
+                
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <div class="location-input">
+                        <input type="text" id="location" placeholder="Enter a city or address">
+                        <a href="#" class="use-location">Use my location</a>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-field">
+                        <label for="date">Date</label>
+                        <div class="date-input">
+                            <input type="date" id="date">
+                            <span class="calendar-icon">📅</span>
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label for="duration">Duration</label>
+                        <select id="duration">
+                            <option value="1">1 hour</option>
+                            <option value="2">2 hours</option>
+                            <option value="3">3 hours</option>
+                            <option value="4">4 hours</option>
+                            <option value="6">6 hours</option>
+                            <option value="8">8 hours</option>
+                            <option value="24">Full day</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="people">Number of People</label>
+                    <input type="number" id="people" min="1" max="50" value="1">
+                </div>
+            </div>
+            
+            <button class="search-btn">
+                <span class="search-icon">🔍</span>
+                Search Available Rooms
+            </button>
+            
+            <div class="form-footer">
+                All rooms include Wi-Fi, presentation equipment, and complimentary refreshments
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').min = today;
+            document.getElementById('date').value = today;
+            
+            // Room option selection
+            const roomOptions = document.querySelectorAll('.room-option');
+            const spaceTypeSelect = document.getElementById('space-type');
+            
+            roomOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remove selected class from all options
+                    roomOptions.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                    
+                    // Update the dropdown to match selection
+                    const roomType = this.getAttribute('data-type');
+                    spaceTypeSelect.value = roomType;
+                    
+                    // Update capacity based on room type
+                    updateCapacity(roomType);
+                });
+            });
+            
+            // Update room options when dropdown changes
+            spaceTypeSelect.addEventListener('change', function() {
+                roomOptions.forEach(opt => opt.classList.remove('selected'));
+                
+                const selectedOption = document.querySelector(`.room-option[data-type="${this.value}"]`);
+                if (selectedOption) {
+                    selectedOption.classList.add('selected');
+                }
+                
+                // Update capacity based on room type
+                updateCapacity(this.value);
+            });
+            
+            // Function to update capacity based on room type
+            function updateCapacity(roomType) {
+                const peopleInput = document.getElementById('people');
+                let maxCapacity = 10;
+                
+                switch(roomType) {
+                    case 'events-room':
+                        maxCapacity = 50;
+                        break;
+                    case 'conference-room':
+                        maxCapacity = 30;
+                        break;
+                    case 'training-room':
+                        maxCapacity = 25;
+                        break;
+                    case 'vip-meeting-room':
+                        maxCapacity = 8;
+                        break;
+                    case 'interview-room':
+                        maxCapacity = 6;
+                        break;
+                    case 'room-with-bedroom':
+                        maxCapacity = 4;
+                        break;
+                    case 'office-space':
+                        maxCapacity = 5;
+                        break;
+                    default:
+                        maxCapacity = 10;
+                }
+                
+                peopleInput.max = maxCapacity;
+                
+                // If current value exceeds new max, adjust it
+                if (parseInt(peopleInput.value) > maxCapacity) {
+                    peopleInput.value = maxCapacity;
+                }
+            }
+            
+            // Set initial selection
+            document.querySelector('.room-option[data-type="meeting-room"]').classList.add('selected');
+            
+            // Add functionality to "Use my location" button
+            document.querySelector('.use-location').addEventListener('click', function(e) {
+                e.preventDefault();
+                if (navigator.geolocation) {
+                    document.getElementById('location').placeholder = "Detecting your location...";
+                    navigator.geolocation.getCurrentPosition(function(position) {
+                        // In a real app, you would reverse geocode the coordinates
+                        const cities = ["Sydney", "Melbourne", "Brisbane", "Perth", "Adelaide"];
+                        const randomCity = cities[Math.floor(Math.random() * cities.length)];
+                        document.getElementById('location').value = randomCity;
+                        document.getElementById('location').placeholder = "Enter a city";
+                    }, function(error) {
+                        alert('Unable to retrieve your location. Please enter manually.');
+                        document.getElementById('location').placeholder = "Enter a city";
+                    });
+                } else {
+                    alert('Geolocation is not supported by this browser.');
+                }
+            });
+            
+            // Form validation before submission
+            document.querySelector('.search-btn').addEventListener('click', function(e) {
+                const location = document.getElementById('location').value;
+                const date = document.getElementById('date').value;
+                
+                if (!location) {
+                    e.preventDefault();
+                    alert('Please enter a location to continue.');
+                    document.getElementById('location').focus();
+                    return;
+                }
+                
+                if (!date) {
+                    e.preventDefault();
+                    alert('Please select a date to continue.');
+                    document.getElementById('date').focus();
+                    return;
+                }
+                
+                // In a real app, this would submit the form
+                // For demo purposes, we'll show a success message
+                e.preventDefault();
+                const roomType = spaceTypeSelect.options[spaceTypeSelect.selectedIndex].text;
+                const duration = document.getElementById('duration').options[document.getElementById('duration').selectedIndex].text;
+                const people = document.getElementById('people').value;
+                
+                alert(`Thank you! Your search for a ${roomType} in ${location} for ${date} (${duration}) for ${people} people has been received. We'll show you available options.`);
+            });
+        });
+    </script>
+</body>
+</html>

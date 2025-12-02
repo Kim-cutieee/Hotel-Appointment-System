@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* --------------------------------------------------
+       GLOBAL + BACKGROUND
+    -------------------------------------------------- */
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: url("photo.jpg") no-repeat center center/cover;
+      background-attachment: fixed;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: -1;
+    }
+
+    /* --------------------------------------------------
+       SECTION WRAPPER
+    -------------------------------------------------- */
+    .wrapper {
+      width: 100%;
+      max-width: 450px;
+      margin: auto;
+      padding: 10px;
+    }
+
+    /* --------------------------------------------------
+       LOGIN CARD (Updated with admin registration style)
+    -------------------------------------------------- */
+    .card {
+      background: rgba(255, 255, 255, 0.25);
+      padding: 40px 30px;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.5), 0 0 40px rgba(0, 255, 255, 0.3);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.7), 0 0 50px rgba(0, 255, 255, 0.4);
+    }
+
+    .card h1 {
+      text-align: center;
+      color: black;
+      margin-bottom: 15px;
+      font-size: 32px;
+      text-shadow: 0 0 10px cyan, 0 0 20px cyan;
+    }
+
+    .lead {
+      text-align: center;
+      margin-bottom: 30px;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 18px;
+    }
+
+    /* --------------------------------------------------
+       INPUTS
+    -------------------------------------------------- */
+    .inputbox {
+      position: relative;
+      margin: 20px 0;
+    }
+
+    .inputbox input {
+      width: 100%;
+      padding: 15px 15px 15px 45px;
+      border: 2px solid rgba(0, 255, 255, 0.5);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 16px;
+      outline: none;
+      color: white;
+      transition: all 0.3s;
+    }
+
+    .inputbox input:focus {
+      border-color: cyan;
+      box-shadow: 0 0 15px cyan;
+    }
+
+    .inputbox label {
+      position: absolute;
+      top: 50%;
+      left: 45px;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, 0.7);
+      transition: .3s;
+      pointer-events: none;
+     
+      padding: 0 8px;
+      border-radius: 4px;
+    }
+
+    .inputbox input:focus + label,
+    .inputbox input:not(:placeholder-shown) + label {
+      top: -10px;
+      left: 40px;
+      font-size: 14px;
+      color: cyan;
+    }
+
+    /* Show password */
+    .show-password {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+      font-size: 14px;
+      transition: color 0.3s;
+    }
+
+    .show-password:hover {
+      color: cyan;
+    }
+
+    /* --------------------------------------------------
+       ICONS
+    -------------------------------------------------- */
+    .inputbox i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* --------------------------------------------------
+       BUTTONS
+    -------------------------------------------------- */
+    button {
+      width: 100%;
+      padding: 15px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 10px;
+      font-size: 16px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(to right, rgb(33, 76, 76), rgb(21, 150, 231));
+      border: 2px solid cyan;
+      box-shadow: 0 0 15px cyan;
+      color: black;
+    }
+
+    .btn-primary:hover {
+      background:transparent;
+      box-shadow: 0 0 25px cyan;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: cyan;
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      width: auto;
+      padding: 10px 20px;
+      font-size: 14px;
+    }
+
+    .btn-back:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: lightseagreen;
+      transform: translateX(-5px);
+    }
+
+    /* Link button */
+    .link-btn {
+      background: none;
+      border: none;
+      color: black;
+      cursor: pointer;
+      font-size: 14px;
+      text-decoration: underline;
+      margin-top: 10px;
+      text-shadow: 0 0 10px cyan;
+      transition: color 0.3s;
+    }
+
+    .link-btn:hover {
+      color: white;
+    }
+
+    /* --------------------------------------------------
+       FEEDBACK
+    -------------------------------------------------- */
+    .feedback { 
+      font-weight: bold; 
+      text-align: center;
+      padding: 12px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .feedback.error { 
+      background: rgba(255, 0, 0, 0.2); 
+      color: #ff6b6b; 
+      border: 1px solid rgba(255, 0, 0, 0.3);
+    }
+    .feedback.success { 
+      background: rgba(0, 255, 0, 0.2); 
+      color: #6bff6b; 
+      border: 1px solid rgba(0, 255, 0, 0.3);
+    }
+
+    /* --------------------------------------------------
+       HEADER ICON
+    -------------------------------------------------- */
+    .header-icon {
+      text-align: center;
+      margin-bottom: 15px;
+      font-size: 48px;
+      color: cyan;
+      text-shadow: 0 0 15px cyan;
+    }
+
+    /* --------------------------------------------------
+       BACK BUTTON ICON
+    -------------------------------------------------- */
+    .btn-back i {
+      margin-right: 8px;
+    }
+
+    /* --------------------------------------------------
+       MODAL (Updated to match new style)
+    -------------------------------------------------- */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: rgba(255, 255, 255, 0.25);
+      padding: 30px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      color: white;
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.5), 0 0 40px rgba(0, 255, 255, 0.3);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 24px;
+      cursor: pointer;
+      color: #ff6b6b;
+      font-weight: bold;
+      transition: color 0.3s;
+    }
+
+    .close-btn:hover {
+      color: #ff0000;
+    }
+
+    .modal-content h3 {
+      color: black;
+      margin-bottom: 15px;
+      font-size: 24px;
+      text-shadow: 0 0 10px cyan;
+    }
+
+    .modal-content p {
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 20px;
+    }
+
+    .modal-content input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid rgba(0, 255, 255, 0.5);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 16px;
+      outline: none;
+      color: white;
+      margin: 10px 0;
+    }
+
+    .modal-content input:focus {
+      border-color: cyan;
+      box-shadow: 0 0 15px cyan;
+    }
+
+    /* --------------------------------------------------
+       RESPONSIVE BREAKPOINTS
+    -------------------------------------------------- */
+    
+    /* Large devices (desktops, 992px and up) */
+    @media (min-width: 992px) {
+      .wrapper {
+        max-width: 450px;
+      }
+    }
+
+    /* Medium devices (tablets, 768px - 991px) */
+    @media (max-width: 991px) and (min-width: 768px) {
+      .wrapper {
+        max-width: 500px;
+      }
+      
+      .card {
+        padding: 35px 25px;
+      }
+      
+      .card h1 {
+        font-size: 30px;
+      }
+      
+      .lead {
+        font-size: 17px;
+      }
+    }
+
+    /* Small devices (landscape phones, 576px - 767px) */
+    @media (max-width: 767px) and (min-width: 576px) {
+      .wrapper {
+        max-width: 450px;
+      }
+      
+      .card {
+        padding: 30px 20px;
+      }
+      
+      .card h1 {
+        font-size: 28px;
+      }
+      
+      .lead {
+        font-size: 16px;
+      }
+      
+      .header-icon {
+        font-size: 42px;
+      }
+      
+      button {
+        padding: 14px;
+      }
+    }
+
+    /* Extra small devices (portrait phones, less than 576px) */
+    @media (max-width: 575px) {
+      body {
+        padding: 15px;
+      }
+      
+      .wrapper {
+        max-width: 100%;
+        padding: 5px;
+      }
+      
+      .card {
+        padding: 25px 15px;
+      }
+      
+      .card h1 {
+        font-size: 26px;
+        margin-bottom: 12px;
+      }
+      
+      .lead {
+        font-size: 15px;
+        margin-bottom: 25px;
+      }
+      
+      .header-icon {
+        font-size: 38px;
+        margin-bottom: 12px;
+      }
+      
+      .inputbox {
+        margin: 18px 0;
+      }
+      
+      .inputbox input {
+        padding: 14px 14px 14px 42px;
+        font-size: 15px;
+      }
+      
+      .inputbox i {
+        left: 12px;
+      }
+      
+      .inputbox label {
+        left: 42px;
+      }
+      
+      .inputbox input:focus + label,
+      .inputbox input:not(:placeholder-shown) + label {
+        left: 37px;
+      }
+      
+      .show-password {
+        right: 12px;
+        font-size: 13px;
+      }
+      
+      button {
+        padding: 13px;
+        font-size: 15px;
+        margin-top: 8px;
+      }
+      
+      .btn-back {
+        top: 15px;
+        left: 15px;
+        padding: 8px 15px;
+        font-size: 13px;
+      }
+      
+      .link-btn {
+        font-size: 13px;
+      }
+      
+      .feedback {
+        padding: 10px;
+        font-size: 14px;
+        margin: 15px 0;
+      }
+      
+      .modal-content {
+        padding: 25px 20px;
+      }
+      
+      .modal-content h3 {
+        font-size: 22px;
+      }
+      
+      .modal-content input {
+        padding: 11px;
+        font-size: 15px;
+      }
+    }
+
+    /* Very small devices (phones in portrait, less than 400px) */
+    @media (max-width: 400px) {
+      body {
+        padding: 10px;
+      }
+      
+      .card {
+        padding: 20px 12px;
+      }
+      
+      .card h1 {
+        font-size: 24px;
+      }
+      
+      .lead {
+        font-size: 14px;
+      }
+      
+      .header-icon {
+        font-size: 36px;
+      }
+      
+      .inputbox input {
+        padding: 12px 12px 12px 40px;
+        font-size: 14px;
+      }
+      
+      button {
+        padding: 12px;
+        font-size: 14px;
+      }
+      
+      .btn-back {
+        padding: 7px 12px;
+        font-size: 12px;
+      }
+    }
+
+    /* Animation for page load */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      animation: fadeInUp 0.6s ease-out;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrapper">
+    <!-- LOGIN CARD -->
+    <div class="card">
+      <!-- Back Button -->
+      <button type="button" class="btn-back" onclick="window.location.href='main_dashboard.html'">
+        <i class=""></i> Back
+      </button>
+
+      <div class="header-icon">
+        <i class="fas fa-user-circle"></i>
+      </div>
+      <h1>Login</h1>
+      <p class="lead">Sign in to your account</p>
+
+      <form id="loginForm">
+        <!-- Username -->
+        <div class="inputbox">
+          <i class="fas fa-user"></i>
+          <input type="text" id="Fullname" placeholder=" " required pattern="[A-Za-z]+( [A-Za-z]+)*">
+          <label>Username</label>
+        </div>
+
+        <!-- Password -->
+        <div class="inputbox">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="password" placeholder=" " required minlength="6">
+          <label>Password</label>
+          <span class="show-password" id="togglePassword">Show</span>
+        </div>
+
+        <!-- Email -->
+        <div class="inputbox">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="email" placeholder=" " required>
+          <label>Email Address</label>
+        </div>
+
+        <div id="loginFeedback" class="feedback"></div>
+
+        <button type="submit" class="btn-primary">Login</button>
+
+        <button id="forgot-btn" type="button" class="link-btn">Forgot Password?</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Forgot modal -->
+  <div class="modal" id="forgotModal">
+    <div class="modal-content">
+      <span id="closeForgot" class="close-btn">&times;</span>
+      <h3>Reset Password</h3>
+      <p>Enter your email to reset your password.</p>
+
+      <input type="email" id="forgotEmail" placeholder="Enter your email">
+
+      <button id="sendReset" class="btn-primary">Send Reset Link</button>
+
+      <div id="forgotFeedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <script>
+    // Toggle password visibility
+    document.getElementById('togglePassword').addEventListener('click', function() {
+      const passwordInput = document.getElementById('password');
+      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordInput.setAttribute('type', type);
+      this.textContent = type === 'password' ? 'Show' : 'Hide';
+    });
+
+    // Forgot password modal
+    const forgotBtn = document.getElementById('forgot-btn');
+    const forgotModal = document.getElementById('forgotModal');
+    const closeForgot = document.getElementById('closeForgot');
+    const sendReset = document.getElementById('sendReset');
+    const forgotFeedback = document.getElementById('forgotFeedback');
+
+    forgotBtn.addEventListener('click', function() {
+      forgotModal.style.display = 'flex';
+    });
+
+    closeForgot.addEventListener('click', function() {
+      forgotModal.style.display = 'none';
+    });
+
+    window.addEventListener('click', function(event) {
+      if (event.target === forgotModal) {
+        forgotModal.style.display = 'none';
+      }
+    });
+
+    sendReset.addEventListener('click', function() {
+      const email = document.getElementById('forgotEmail').value;
+      if (email && validateEmail(email)) {
+        forgotFeedback.textContent = 'Reset link sent to your email!';
+        forgotFeedback.className = 'feedback success';
+        setTimeout(() => {
+          forgotModal.style.display = 'none';
+          forgotFeedback.textContent = '';
+        }, 2000);
+      } else {
+        forgotFeedback.textContent = 'Please enter a valid email address';
+        forgotFeedback.className = 'feedback error';
+      }
+    });
+
+    // Form validation
+    const loginForm = document.getElementById('loginForm');
+    const loginFeedback = document.getElementById('loginFeedback');
+
+    loginForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const username = document.getElementById('Fullname').value;
+      const password = document.getElementById('password').value;
+      const email = document.getElementById('email').value;
+      
+      // Reset feedback
+      loginFeedback.textContent = '';
+      loginFeedback.className = 'feedback';
+      
+      // Validate inputs
+      if (!username || !password || !email) {
+        loginFeedback.textContent = 'All fields are required';
+        loginFeedback.className = 'feedback error';
+        return;
+      }
+      
+      if (!validateEmail(email)) {
+        loginFeedback.textContent = 'Please enter a valid email address';
+        loginFeedback.className = 'feedback error';
+        return;
+      }
+      
+      if (password.length < 6) {
+        loginFeedback.textContent = 'Password must be at least 6 characters';
+        loginFeedback.className = 'feedback error';
+        return;
+      }
+      
+      // If all validations pass
+      loginFeedback.textContent = 'Login successful! Redirecting...';
+      loginFeedback.className = 'feedback success';
+      
+      // Simulate redirect after successful login
+      setTimeout(() => {
+        window.location.href = 'captcha.html';
+      }, 1500);
+    });
+
+    // Email validation helper
+    function validateEmail(email) {
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
+    }
+  </script>
+</body>
+</html>

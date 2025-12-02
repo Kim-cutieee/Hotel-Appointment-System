@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Registration</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* --------------------------------------------------
+       GLOBAL + BACKGROUND
+    -------------------------------------------------- */
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: url("photo.jpg")no-repeat center center/cover
+      ;
+      background-attachment: fixed;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: -1;
+    }
+
+    /* --------------------------------------------------
+       SECTION WRAPPER
+    -------------------------------------------------- */
+    .wrapper {
+      width: 100%;
+      max-width: 600px;
+      margin: auto;
+    }
+
+    /* --------------------------------------------------
+       ADMIN CARD
+    -------------------------------------------------- */
+    .card {
+      background: rgba(255, 255, 255, 0.25);
+      padding: 40px 30px;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(96, 20, 25, 0.5), 0 0 40px rgba(0, 255, 255, 0.3);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+    }
+
+    .card h1 {
+      text-align: center;
+      color: black;
+      margin-bottom: 15px;
+      font-size: 32px;
+      text-shadow: 0 0 10px cyan, 0 0 20px cyan;
+    }
+
+    .lead {
+      text-align: center;
+      margin-bottom: 30px;
+      color: rgba(46, 40, 40, 0.8);
+      font-size: 18px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    
+    @media(max-width: 700px){ 
+      .row { 
+        grid-template-columns: 1fr; 
+      } 
+    }
+
+    /* --------------------------------------------------
+       INPUTS
+    -------------------------------------------------- */
+    .inputbox {
+      position: relative;
+      margin: 20px 0;
+    }
+
+    .inputbox input {
+      width: 100%;
+      padding: 15px;
+      border: 2px solid rgba(31, 198, 249, 0.5);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 16px;
+      outline: none;
+      color: white;
+      transition: all 0.3s;
+    }
+
+    .inputbox input:focus {
+      border-color: cyan;
+      box-shadow: 0 0 15px cyan;
+    }
+
+    .inputbox label {
+      position: absolute;
+      top: 50%;
+      left: 15px;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, 0.7);
+      transition: .3s;
+      pointer-events: none;
+      
+      padding: 0 8px;
+      border-radius: 4px;
+    }
+
+    .inputbox input:focus + label,
+    .inputbox input:not(:placeholder-shown) + label {
+      top: -10px;
+      left: 10px;
+      font-size: 14px;
+      color: cyan;
+    }
+
+    .show-password {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+      font-size: 14px;
+      transition: color 0.3s;
+    }
+
+    .show-password:hover {
+      color: cyan;
+    }
+
+    /* --------------------------------------------------
+       BUTTONS
+    -------------------------------------------------- */
+    button {
+      width: 100%;
+      padding: 15px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 10px;
+      font-size: 16px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(to right, rgb(67, 159, 239), lightskyblue);
+      border: 2px solid cyan;
+      box-shadow: 0 0 15px rgb(71, 69, 71);
+      color: black;
+    }
+
+    .btn-primary:hover {
+      background: lightskyblue;
+      box-shadow: 0 0 25px rgb(19, 121, 217);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: rgb(10, 10, 10);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgb(47, 0, 255);
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      width: auto;
+      padding: 10px 20px;
+      font-size: 14px;
+    }
+
+    .btn-back:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: cyan;
+      transform: translateX(-5px);
+    }
+
+    /* --------------------------------------------------
+       ACTION ROW
+    -------------------------------------------------- */
+    .actions {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .actions button {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    /* --------------------------------------------------
+       FEEDBACK
+    -------------------------------------------------- */
+    .feedback { 
+      font-weight: bold; 
+      text-align: center;
+      padding: 12px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .feedback.error { 
+      background: rgba(255, 0, 0, 0.2); 
+      color: #ff6b6b; 
+      border: 1px solid rgba(255, 0, 0, 0.3);
+    }
+    .feedback.success { 
+      background: rgba(0, 255, 0, 0.2); 
+      color: #6bff6b; 
+      border: 1px solid rgba(0, 255, 0, 0.3);
+    }
+
+    /* --------------------------------------------------
+       NOTE
+    -------------------------------------------------- */
+    .note {
+      text-align: center;
+      margin-top: 25px;
+      color: rgba(255, 255, 255, 0.8);
+      font-style: italic;
+      font-size: 14px;
+    }
+
+    /* --------------------------------------------------
+       ICONS
+    -------------------------------------------------- */
+    .inputbox i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .inputbox input {
+      padding-left: 45px;
+    }
+
+    .inputbox label {
+      left: 45px;
+    }
+
+    .inputbox input:focus + label,
+    .inputbox input:not(:placeholder-shown) + label {
+      left: 40px;
+    }
+
+    /* --------------------------------------------------
+       HEADER ICON
+    -------------------------------------------------- */
+    .header-icon {
+      text-align: center;
+      margin-bottom: 15px;
+      font-size: 48px;
+      color: cyan;
+      text-shadow: 0 0 15px cyan;
+    }
+
+    /* --------------------------------------------------
+       BACK BUTTON ICON
+    -------------------------------------------------- */
+    .btn-back i {
+      margin-right: 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrapper">
+    <!-- ADMIN REGISTRATION -->
+    <div class="card">
+      <!-- Back Button -->
+      <button type="button" class="btn-back" onclick="goBack()">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+
+      <div class="header-icon">
+        <i class="fas fa-user-shield"></i>
+      </div>
+      <h1>Admin Registration</h1>
+      <p class="lead">Register a new admin account</p>
+
+      <form id="regForm" novalidate>
+        <div class="row">
+          <div class="inputbox">
+            <i class="fas fa-user"></i>
+            <input type="text" id="adminName" placeholder=" " required pattern="[A-Za-z ]+">
+            <label>Full Name</label>
+          </div>
+
+          <div class="inputbox">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="adminPassword" placeholder=" " required minlength="6">
+            <label>Password</label>
+            <span class="show-password" id="toggleRegPass">Show</span>
+          </div>
+
+          <div class="inputbox">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="adminConfirm" placeholder=" " required minlength="6">
+            <label>Confirm Password</label>
+          </div>
+
+          <div class="inputbox">
+            <i class="fas fa-envelope"></i>
+            <input type="email" id="adminEmail" placeholder=" " required>
+            <label>Email</label>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="reset" class="btn-ghost">Reset</button>
+          <button type="submit" class="btn-primary">Register</button>
+        </div>
+
+        <p class="note">Thank you for registering as an administrator.</p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ------------------------------------------------------
+    // BACK BUTTON FUNCTIONALITY
+    // ------------------------------------------------------
+    function goBack() {
+      // You can customize where the back button goes
+      // Option 1: Go to previous page in history
+      // window.history.back();
+      
+      // Option 2: Go to specific page (uncomment the one you prefer)
+      window.location.href = 'main_dashboard.html'; // Main dashboard
+      // window.location.href = 'admin/login.php'; // Admin login page
+    }
+
+    // ------------------------------------------------------
+    // ADMIN REGISTRATION
+    // ------------------------------------------------------
+    const regForm = document.getElementById("regForm");
+    const feedback = document.createElement("div");
+    feedback.className = "feedback";
+    regForm.appendChild(feedback);
+
+    regForm.addEventListener("submit", function(e){
+      e.preventDefault();
+
+      if (!regForm.checkValidity()) {
+        feedback.textContent = "❌ Please fill out all fields correctly!";
+        feedback.className = "feedback error";
+        return;
+      }
+
+      const pass = document.getElementById("adminPassword").value;
+      const confirm = document.getElementById("adminConfirm").value;
+
+      if (pass !== confirm) {
+        feedback.textContent = "❌ Passwords do not match!";
+        feedback.className = "feedback error";
+        return;
+      }
+
+      feedback.textContent = "✔ Registration successful! Redirecting to CAPTCHA...";
+      feedback.className = "feedback success";
+      
+      // Redirect to captcha.html after successful registration
+      setTimeout(() => {
+        window.location.href = 'captcha.html';
+      }, 2000);
+    });
+
+    // Show password (Admin Registration)
+    document.getElementById("toggleRegPass").onclick = function(){
+      const p = document.getElementById("adminPassword");
+      p.type = p.type === "password" ? "text" : "password";
+      this.textContent = p.type === "password" ? "Show" : "Hide";
+    };
+
+    // Add some interactivity to the form
+    document.querySelectorAll('.inputbox input').forEach(input => {
+      input.addEventListener('focus', function() {
+        this.parentElement.classList.add('focused');
+      });
+      
+      input.addEventListener('blur', function() {
+        if (this.value === '') {
+          this.parentElement.classList.remove('focused');
+        }
+      });
+    });
+
+    // Keyboard shortcut for back button (Esc key)
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        goBack();
+      }
+    });
+  </script>
+</body>
+</html>

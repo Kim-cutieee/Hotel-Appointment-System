@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Book Your Stay</title>
+</head>
+<body>
+
+    <h1>Booking Form</h1>
+    <form id="bookingForm">
+        <label for="name">Name:</label>
+        <input type="text" id="name" required><br><br>
+
+        <label for="email">Email:</label>
+        <input type="email" id="email" required><br><br>
+
+        <label for="phone">Phone:</label>
+        <input type="tel" id="phone" required><br><br>
+
+        <label for="roomType">Room Type:</label>
+        <select id="roomType">
+            <option value="meeting-room">Meeting Room</option>
+            <option value="conference-room">Conference Room</option>
+        </select><br><br>
+
+        <label for="date">Check-in Date:</label>
+        <input type="date" id="date" required><br><br>
+
+        <label for="adults">Adults:</label>
+        <input type="number" id="adults" value="1" min="1"><br><br>
+        
+        <label for="requests">Special Requests:</label>
+        <textarea id="requests"></textarea><br><br>
+
+        <button type="submit">Complete Booking</button>
+    </form>
+
+<script>
+document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    // 1) Check captcha token
+    const captchaTime = sessionStorage.getItem('captchaSuccessTime');
+    if (!captchaTime) {
+        alert('Security check failed. Please re-solve the captcha.');
+        window.location.href = 'captcha.html';
+        return;
+    }
+
+    // 2) Collect data
+    const bookingData = {
+        name: document.getElementById('name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        roomType: document.getElementById('roomType').value,
+        date: document.getElementById('date').value,
+        adults: Number(document.getElementById('adults').value || 1),
+        requests: document.getElementById('requests').value.trim(),
+        captchaSuccessTime: captchaTime
+        // Optionally: children, time if your UI captures them
+        // children: Number(childrenCount || 0),
+        // time: selectedTimeSlot || '15:00:00',
+    };
+
+    // Basic client validation
+    if (!bookingData.name || !bookingData.email || !bookingData.phone || !bookingData.date) {
+        alert('Please fill out all required fields.');
+        return;
+    }
+
+    // 3) Send to PHP (API endpoint)
+    fetch('process_booking.php', { 
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bookingData)
+    })
+    .then(async response => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            // Bubble up server message
+            throw new Error(data.message || 'Submission failed');
+        }
+        return data;
+    })
+    .then(data => {
+        alert('Booking confirmed! Confirmation #: ' + data.confirmation_number);
+        sessionStorage.removeItem('captchaSuccessTime'); // Clear token
+        window.location.href = 'confirmation_page.html'; // Redirect to confirmation page
+    })
+    .catch(error => {
+        const msg = String(error.message || '');
+        alert('Booking Failed: ' + msg);
+        if (msg.toLowerCase().includes('expired')) {
+            window.location.href = 'captcha.html';
+        }
+    });
+});
+</script>
+</body>
+</html>

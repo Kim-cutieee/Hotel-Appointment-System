@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Dashboard - Hotel Appointments</title>
+
+  <!-- Icon Library -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background-color: #f9fafb;
+      color: #333;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, lightskyblue, #4f46e5);
+      color: white;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* User Profile in Header */
+    .user-profile-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      transition: background 0.3s;
+      position: relative;
+    }
+
+    .user-profile-header:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .user-avatar {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff6b6b, #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .user-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .user-status {
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    .status-online {
+      color: #10b981;
+    }
+
+    /* Toggle + Dark Mode Buttons */
+    .menu-btn, .dark-btn, .notification-btn {
+      font-size: 1.3rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: white;
+      margin-left: 1rem;
+      transition: 0.3s;
+      position: relative;
+    }
+
+    .notification-btn .badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #ef4444;
+      color: white;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dark-btn.dark-active {
+      background: #e2e8f0;
+      color: #111827;
+      border-radius: 5px;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+    }
+
+    /* Profile Dropdown */
+    .profile-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: white;
+      width: 200px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      display: none;
+      z-index: 1001;
+      margin-top: 10px;
+    }
+
+    .profile-dropdown.active {
+      display: block;
+      animation: fadeIn 0.3s;
+    }
+
+    .profile-dropdown a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 15px;
+      color: #333;
+      text-decoration: none;
+      transition: background 0.3s;
+      font-size: 14px;
+    }
+
+    .profile-dropdown a:hover {
+      background: #f3f4f6;
+    }
+
+    .profile-dropdown hr {
+      margin: 5px 0;
+      border: none;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 230px;
+      background: #1e293b;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      padding-top: 5rem;
+      display: flex;
+      flex-direction: column;
+      transition: 0.4s;
+      overflow-y: auto;
+      z-index: 999;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+
+    .sidebar.closed {
+      left: -230px;
+    }
+
+    .sidebar a, .submenu-btn {
+      color: #cbd5e1;
+      padding: 1rem 1.5rem;
+      text-decoration: none;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.3s;
+      cursor: pointer;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .sidebar a:hover, .submenu-btn:hover {
+      background: #334155;
+      color: white;
+      transform: translateX(5px);
+    }
+
+    .sidebar a.active {
+      background: #3b82f6;
+      color: white;
+    }
+
+    /* Submenu */
+    .submenu {
+      display: none;
+      flex-direction: column;
+      background: #27364f;
+    }
+
+    .submenu a {
+      padding-left: 3rem;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .submenu.active {
+      display: flex;
+    }
+
+    .submenu a:hover {
+      background: #334155;
+      color: white;
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-left: 230px;
+      padding: 2rem;
+      transition: 0.4s;
+    }
+
+    .main-content.full {
+      margin-left: 0;
+    }
+
+    h2 {
+      margin-bottom: 1rem;
+      color: #111827;
+    }
+
+    /* Stats Cards */
+    .stats-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    .stat-card .value {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-card .label {
+      color: #6b7280;
+      font-size: 0.9rem;
+    }
+
+    .stat-card.upcoming { border-left: 4px solid #3b82f6; }
+    .stat-card.pending { border-left: 4px solid #f59e0b; }
+    .stat-card.completed { border-left: 4px solid #10b981; }
+    .stat-card.cancelled { border-left: 4px solid #ef4444; }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 1rem;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+
+    th {
+      background: #f3f4f6;
+    }
+
+    /* Status Badges */
+    .status-badge {
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-confirmed { background: #d1fae5; color: #065f46; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
+    .status-paid { background: #dbeafe; color: #1e40af; }
+
+    /* Duration Badge */
+    .duration-badge {
+      padding: 0.3rem 0.6rem;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: #e0e7ff;
+      color: #3730a3;
+      display: inline-block;
+      margin-top: 5px;
+    }
+
+    /* Buttons */
+    button {
+      padding: 0.5rem 1rem;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      margin-right: 0.3rem;
+      transition: 0.3s;
+    }
+
+    .btn-edit { background: #3b82f6; color: white; }
+    .btn-edit:hover { background: #2563eb; transform: translateY(-2px); }
+    .btn-cancel { background: #ef4444; color: white; }
+    .btn-cancel:hover { background: #dc2626; transform: translateY(-2px); }
+    .btn-pay { background: #10b981; color: white; }
+    .btn-pay:hover { background: #059669; transform: translateY(-2px); }
+    .btn-disabled { background: #9ca3af; color: white; cursor: not-allowed; }
+    .btn-disabled:hover { transform: none; }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 2rem;
+      width: 90%;
+      max-width: 500px;
+      border-radius: 12px;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      animation: modalSlideIn 0.3s ease-out;
+    }
+
+    @keyframes modalSlideIn {
+      from { transform: translateY(-50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 1.4rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: #6b7280;
+    }
+
+    .close-btn:hover {
+      color: #111827;
+    }
+
+    /* Form Elements */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    /* Notification Dropdown */
+    .notification-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: white;
+      width: 300px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      display: none;
+      z-index: 1001;
+    }
+
+    .notification-dropdown.active {
+      display: block;
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .notification-header {
+      padding: 1rem;
+      border-bottom: 1px solid #e5e7eb;
+      font-weight: 600;
+    }
+
+    .notification-item {
+      padding: 1rem;
+      border-bottom: 1px solid #f3f4f6;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .notification-item:last-child {
+      border-bottom: none;
+    }
+
+    .notification-icon {
+      color: #3b82f6;
+      font-size: 1.2rem;
+    }
+
+    .notification-content {
+      flex: 1;
+    }
+
+    .notification-title {
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .notification-time {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    /* Payment Methods */
+    .payment-methods {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .payment-method {
+      flex: 1;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .payment-method.selected {
+      border-color: #3b82f6;
+      background: #eff6ff;
+    }
+
+    .payment-method i {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    /* Loading Spinner */
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #10b981;
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 3000;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.error {
+      background: #ef4444;
+    }
+
+    .toast.warning {
+      background: #f59e0b;
+    }
+
+    /* Dark Mode Styles */
+    body.dark {
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    body.dark header {
+      background: linear-gradient(135deg, #1e293b, #111827);
+    }
+
+    body.dark .sidebar {
+      background: #0f172a;
+    }
+
+    body.dark .sidebar a,
+    body.dark .submenu-btn {
+      color: #e2e8f0;
+    }
+
+    body.dark .sidebar a:hover,
+    body.dark .submenu-btn:hover {
+      background: #334155;
+      color: #f1f5f9;
+    }
+
+    body.dark .submenu {
+      background: #1e293b;
+    }
+
+    body.dark .submenu a {
+      color: #cbd5e1;
+    }
+
+    body.dark .submenu a:hover {
+      background: #334155;
+      color: #f1f5f9;
+    }
+
+    body.dark .stat-card {
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    body.dark table {
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    body.dark th {
+      background: #334155;
+    }
+
+    body.dark h2 {
+      color: #e2e8f0;
+    }
+
+    body.dark .user-profile-header {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    body.dark .profile-dropdown {
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    body.dark .profile-dropdown a {
+      color: #e2e8f0;
+    }
+
+    body.dark .profile-dropdown a:hover {
+      background: #334155;
+    }
+
+    body.dark .btn-edit { background: #3b82f6; color: white; }
+    body.dark .btn-edit:hover { background: #2563eb; }
+    body.dark .btn-cancel { background: #ef4444; color: white; }
+    body.dark .btn-cancel:hover { background: #dc2626; }
+    body.dark .btn-pay { background: #10b981; color: white; }
+    body.dark .btn-pay:hover { background: #059669; }
+
+    body.dark .modal-content {
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    body.dark input, body.dark select, body.dark textarea {
+      background: #334155;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+    }
+
+    body.dark label {
+      color: #e2e8f0;
+    }
+
+    body.dark .notification-dropdown {
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    body.dark .notification-header {
+      border-bottom: 1px solid #374151;
+    }
+
+    body.dark .notification-item {
+      border-bottom: 1px solid #374151;
+    }
+
+    body.dark .payment-method {
+      border-color: #475569;
+      background: #334155;
+    }
+
+    body.dark .payment-method.selected {
+      border-color: #3b82f6;
+      background: #1e3a8a;
+    }
+
+    body.dark .duration-badge {
+      background: #3730a3;
+      color: #e0e7ff;
+    }
+
+    /* Mobile Sidebar Notifications */
+    .sidebar-notifications {
+      display: none;
+      flex-direction: column;
+      padding: 1rem;
+      background: #27364f;
+      border-radius: 8px;
+      margin: 1rem;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .sidebar-notifications.active {
+      display: flex;
+    }
+
+    .sidebar-notification-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 0.75rem;
+      border-bottom: 1px solid #334155;
+    }
+
+    .sidebar-notification-item:last-child {
+      border-bottom: none;
+    }
+
+    .sidebar-notification-icon {
+      color: #3b82f6;
+      font-size: 1rem;
+      margin-top: 2px;
+    }
+
+    .sidebar-notification-content {
+      flex: 1;
+    }
+
+    .sidebar-notification-title {
+      font-weight: 500;
+      margin-bottom: 0.2rem;
+      font-size: 0.9rem;
+    }
+
+    .sidebar-notification-desc {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-bottom: 0.3rem;
+    }
+
+    .sidebar-notification-time {
+      font-size: 0.7rem;
+      color: #94a3b8;
+    }
+
+    /* Time Duration Display */
+    .time-duration {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .time-main {
+      font-weight: 500;
+    }
+
+    .time-length {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-top: 3px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .menu-btn {
+        display: block;
+      }
+      .main-content {
+        margin-left: 0;
+        padding: 1rem;
+      }
+      .stats-cards {
+        grid-template-columns: 1fr;
+      }
+      .notification-dropdown {
+        width: 280px;
+        right: -50px;
+      }
+      .payment-methods {
+        flex-direction: column;
+      }
+      .user-profile-header .user-info {
+        display: none;
+      }
+      table {
+        display: block;
+        overflow-x: auto;
+      }
+      .notification-btn {
+        display: none;
+      }
+      .sidebar-notifications {
+        display: flex;
+      }
+    }
+
+    @media (max-width: 480px) {
+      header {
+        padding: 1rem;
+      }
+      header h1 {
+        font-size: 1.2rem;
+      }
+      .header-left {
+        gap: 10px;
+      }
+      .btn-group {
+        gap: 5px;
+      }
+      .menu-btn, .dark-btn {
+        margin-left: 0.5rem;
+      }
+      .modal-content {
+        padding: 1.5rem;
+      }
+      .notification-dropdown {
+        width: 250px;
+        right: -80px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-left">
+      <div class="btn-group">
+        <button class="menu-btn" onclick="toggleMenu()" title="Toggle Menu"><i class="ri-menu-line"></i></button>
+        <button class="dark-btn" onclick="toggleDarkMode()" title="Toggle Dark Mode"><i class="ri-moon-line"></i></button>
+        
+      </div>
+      <h1><i class="ri-dashboard-3-line"></i> User Dashboard</h1>
+    </div>
+    
+    <div class="user-profile-header" onclick="toggleProfileDropdown()">
+      <div class="user-avatar">JD</div>
+      <div class="user-info">
+        <div class="user-name">John Doe</div>
+        <div class="user-status status-User">User Account</div>
+      </div>
+      <i class="ri-arrow-down-s-line"></i>
+      
+      <div class="profile-dropdown" id="profileDropdown">
+        <a href="#"><i class="ri-user-line"></i> My Profile</a>
+        <a href="#"><i class="ri-notification-3-line"></i> Notifications</a>
+        <hr>
+        <a href="#" onclick="logout()"><i class="ri-logout-box-line"></i> Logout</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION DROPDOWN -->
+  <div class="notification-dropdown" id="notificationDropdown">
+    <div class="notification-header">Notifications</div>
+    <div class="notification-item">
+      <i class="ri-calendar-check-line notification-icon"></i>
+      <div class="notification-content">
+        <div class="notification-title">Appointment Confirmed</div>
+        <div class="notification-desc">Your booking at Sunrise Hotel has been confirmed</div>
+        <div class="notification-time">10 minutes ago</div>
+      </div>
+    </div>
+    <div class="notification-item">
+      <i class="ri-alarm-warning-line notification-icon"></i>
+      <div class="notification-content">
+        <div class="notification-title">Payment Reminder</div>
+        <div class="notification-desc">Payment for Ocean View Resort is due tomorrow</div>
+        <div class="notification-time">2 hours ago</div>
+      </div>
+    </div>
+    <div class="notification-item">
+      <i class="ri-gift-line notification-icon"></i>
+      <div class="notification-content">
+        <div class="notification-title">Special Offer</div>
+        <div class="notification-desc">Get 20% off on your next booking</div>
+        <div class="notification-time">1 day ago</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar closed" id="sidebar">
+    <a href="#" class="active"><i class="ri-dashboard-line"></i> Dashboard</a>
+    <a href="#"><i class="ri-calendar-check-line"></i> My Appointments</a>
+    <a href="#"><i class="ri-user-settings-line"></i> Edit Profile</a>
+
+    <button class="submenu-btn" onclick="toggleSubmenu('bookingSubmenu')">
+      <i class="ri-history-line"></i> Booking History <i class="ri-arrow-down-s-line" style="margin-left:auto;"></i>
+    </button>
+    <div class="submenu" id="bookingSubmenu">
+      <a href="#">Completed</a>
+      <a href="#">Pending</a>
+      <a href="#">Cancelled</a>
+    </div>
+
+    <a href="#"><i class="ri-bank-card-line"></i> Payments</a>
+    <a href="#"><i class="ri-customer-service-2-line"></i> Support</a>
+    
+    <!-- Mobile Notifications Section -->
+    <div class="sidebar-notifications" id="sidebarNotifications">
+      <div class="sidebar-notification-item">
+        <i class="ri-calendar-check-line sidebar-notification-icon"></i>
+        <div class="sidebar-notification-content">
+          <div class="sidebar-notification-title">Appointment Confirmed</div>
+          <div class="sidebar-notification-desc">Sunrise Hotel booking confirmed</div>
+          <div class="sidebar-notification-time">10 min ago</div>
+        </div>
+      </div>
+      <div class="sidebar-notification-item">
+        <i class="ri-alarm-warning-line sidebar-notification-icon"></i>
+        <div class="sidebar-notification-content">
+          <div class="sidebar-notification-title">Payment Reminder</div>
+          <div class="sidebar-notification-desc">Ocean View Resort payment due</div>
+          <div class="sidebar-notification-time">2 hours ago</div>
+        </div>
+      </div>
+      <div class="sidebar-notification-item">
+        <i class="ri-gift-line sidebar-notification-icon"></i>
+        <div class="sidebar-notification-content">
+          <div class="sidebar-notification-title">Special Offer</div>
+          <div class="sidebar-notification-desc">20% off on your next booking</div>
+          <div class="sidebar-notification-time">1 day ago</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content full" id="content">
+    <!-- Stats Cards -->
+    <div class="stats-cards">
+      <div class="stat-card upcoming">
+        <div class="value">5</div>
+        <div class="label">Upcoming Appointments</div>
+      </div>
+      <div class="stat-card pending">
+        <div class="value">2</div>
+        <div class="label">Pending Payments</div>
+      </div>
+      <div class="stat-card completed">
+        <div class="value">12</div>
+        <div class="label">Completed Bookings</div>
+      </div>
+      <div class="stat-card cancelled">
+        <div class="value">1</div>
+        <div class="label">Cancelled</div>
+      </div>
+    </div>
+
+    <h2>My Hotel Appointment</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Room Type</th>
+          <th>Date</th>
+          <th>Time Duration</th>
+          <th>Guests</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="appointments-table">
+        <!-- Appointments will be populated by JavaScript -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('editModal')">&times;</button>
+      <h3>Edit Appointment</h3>
+      <form id="editForm">
+        <input type="hidden" id="editAppointmentId">
+        <div class="form-group">
+          <label>Hotel</label>
+          <select id="editHotel" required>
+            <option value="">Select Hotel</option>
+            <option value="Sunrise Hotel">Sunrise Hotel</option>
+            <option value="Ocean View Resort">Ocean View Resort</option>
+            <option value="Mountain Retreat">Mountain Retreat</option>
+            <option value="City Center Inn">City Center Inn</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="editDate" required>
+        </div>
+        <div class="form-group">
+          <label>Start Time</label>
+          <input type="time" id="editTime" required>
+        </div>
+        <div class="form-group">
+          <label>Duration</label>
+          <select id="editDuration" required>
+            <option value="1">1 hour</option>
+            <option value="2">2 hours</option>
+            <option value="3">3 hours</option>
+            <option value="4">4 hours</option>
+            <option value="6">6 hours</option>
+            <option value="8">8 hours</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Number of Guests</label>
+          <input type="number" id="editGuests" min="1" max="10" required>
+        </div>
+        <div class="form-group">
+          <label>Special Requests</label>
+          <textarea id="editRequests" rows="3" placeholder="Any special requests?"></textarea>
+        </div>
+        <button type="submit" class="btn-edit" id="editSubmitBtn">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PAYMENT MODAL -->
+  <div id="payModal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('payModal')">&times;</button>
+      <h3>Complete Payment</h3>
+      <div class="form-group">
+        <label>Appointment Details</label>
+        <div id="paymentDetails" style="background: #f3f4f6; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+          <!-- Payment details will be populated by JavaScript -->
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Select Payment Method</label>
+        <div class="payment-methods">
+          <div class="payment-method" onclick="selectPaymentMethod('gcash')">
+            <i class="ri-bank-card-line"></i>
+            <span>Gcash</span>
+          </div>
+          <div class="payment-method" onclick="selectPaymentMethod('counterpay')">
+            <i class="ri-counter-line"></i>
+            <span>Counter Pay</span>
+          </div>
+        </div>
+      </div>
+      
+      <form id="paymentForm">
+        <input type="hidden" id="paymentAppointmentId">
+        <input type="hidden" id="paymentMethod" value="gcash">
+        
+        <div id="gcashPayment" class="payment-form">
+          <div class="form-group">
+            <label>Gcash Account Number</label>
+            <input type="text" id="gcashNumber" placeholder="09XX-XXX-XXXX" required>
+          </div>
+          <div style="display: flex; gap: 1rem;">
+            <div class="form-group" style="flex: 1;">
+              <label>Reference Number</label>
+              <input type="text" id="gcashReference" placeholder="Enter reference number" required>
+            </div>
+          </div>
+        </div>
+        
+        <div id="counterpayPayment" class="payment-form" style="display: none;">
+          <div class="form-group">
+            <p>You will pay at the hotel counter when you check in.</p>
+            <p style="color: #ef4444; font-weight: 500;">Please bring valid ID and payment confirmation.</p>
+          </div>
+        </div>
+        
+        <button type="submit" class="btn-pay" id="paySubmitBtn">
+          <span id="payButtonText">Pay Now</span>
+          <span id="payButtonSpinner" class="spinner" style="display: none;"></span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONFIRM CANCEL MODAL -->
+  <div id="cancelModal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('cancelModal')">&times;</button>
+      <h3>Cancel Appointment</h3>
+      <div id="cancelDetails" style="margin-bottom: 1.5rem;">
+        <!-- Cancel details will be populated by JavaScript -->
+      </div>
+      <div class="form-group">
+        <label>Reason for Cancellation</label>
+        <select id="cancelReason" required>
+          <option value="">Select a reason</option>
+          <option value="change-plans">Change of plans</option>
+          <option value="found-better">Found a better option</option>
+          <option value="unexpected">Unexpected circumstances</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group" id="otherReasonContainer" style="display: none;">
+        <label>Please specify</label>
+        <textarea id="otherReason" rows="2"></textarea>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn-ghost" onclick="closeModal('cancelModal')" style="flex: 1;">Go Back</button>
+        <button class="btn-cancel" onclick="confirmCancellation()" style="flex: 1;">Confirm Cancellation</button>
+      </div>
+      <input type="hidden" id="cancelAppointmentId">
+    </div>
+  </div>
+
+  <!-- SUCCESS MODAL -->
+  <div id="successModal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('successModal')">&times;</button>
+      <div style="text-align: center; padding: 1rem;">
+        <i class="ri-checkbox-circle-line" style="font-size: 4rem; color: #10b981;"></i>
+        <h3>Payment Successful!</h3>
+        <p>Your payment has been processed successfully.</p>
+        <button class="btn-pay" onclick="closeModal('successModal')">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast">
+    <i class="ri-check-line"></i>
+    <span id="toastMessage">Operation completed successfully!</span>
+  </div>
+
+  <script>
+    // Sample appointment data with time duration
+    let appointments = [
+      {
+        id: 1,
+        hotel: "Sunrise Hotel",
+        date: "2025-11-25",
+        time: "10:00",
+        duration: 2,
+        guests: 2,
+        status: "confirmed",
+        requests: "Early check-in requested",
+        amount: 120
+      },
+      {
+        id: 2,
+        hotel: "Ocean View Resort",
+        date: "2025-11-27",
+        time: "14:00",
+        duration: 3,
+        guests: 4,
+        status: "pending",
+        requests: "",
+        amount: 240
+      },
+      {
+        id: 3,
+        hotel: "Mountain Retreat",
+        date: "2025-12-05",
+        time: "15:30",
+        duration: 4,
+        guests: 2,
+        status: "confirmed",
+        requests: "Vegetarian meal preference",
+        amount: 180
+      }
+    ];
+
+    // Calculate end time based on start time and duration
+    function calculateEndTime(startTime, duration) {
+      const [hours, minutes] = startTime.split(':').map(Number);
+      const totalMinutes = hours * 60 + minutes + duration * 60;
+      const endHours = Math.floor(totalMinutes / 60) % 24;
+      const endMinutes = totalMinutes % 60;
+      return `${endHours.toString().padStart(2, '0')}:${endMinutes.toString().padStart(2, '0')}`;
+    }
+
+    // Format date for display
+    function formatDate(dateString) {
+      const options = { year: 'numeric', month: 'short', day: 'numeric' };
+      return new Date(dateString).toLocaleDateString(undefined, options);
+    }
+
+    // Initialize the dashboard
+    document.addEventListener('DOMContentLoaded', function() {
+      renderAppointments();
+      
+      // Set up form submissions
+      document.getElementById('editForm').addEventListener('submit', saveAppointmentChanges);
+      document.getElementById('paymentForm').addEventListener('submit', processPayment);
+      
+      // Set up event listeners
+      document.getElementById('cancelReason').addEventListener('change', function() {
+        document.getElementById('otherReasonContainer').style.display = 
+          this.value === 'other' ? 'block' : 'none';
+      });
+      
+      // Add mobile notification toggle
+      addMobileNotificationToggle();
+    });
+
+    // Render appointments in the table
+    function renderAppointments() {
+      const tableBody = document.getElementById('appointments-table');
+      tableBody.innerHTML = '';
+      
+      appointments.forEach(appointment => {
+        const row = document.createElement('tr');
+        
+        // Calculate end time
+        const endTime = calculateEndTime(appointment.time, appointment.duration);
+        
+        // Determine status badge
+        let statusBadge = '';
+        if (appointment.status === 'confirmed') {
+          statusBadge = '<span class="status-badge status-confirmed">Confirmed</span>';
+        } else if (appointment.status === 'pending') {
+          statusBadge = '<span class="status-badge status-pending">Pending Payment</span>';
+        } else if (appointment.status === 'cancelled') {
+          statusBadge = '<span class="status-badge status-cancelled">Cancelled</span>';
+        } else if (appointment.status === 'paid') {
+          statusBadge = '<span class="status-badge status-paid">Paid</span>';
+        }
+        
+        // Determine action buttons
+        let actionButtons = '';
+        if (appointment.status === 'cancelled') {
+          actionButtons = '<button class="btn-disabled">Cancelled</button>';
+        } else if (appointment.status === 'paid') {
+          actionButtons = `
+            <button class="btn-edit" onclick="editAppointment(${appointment.id})">Edit</button>
+            <button class="btn-cancel" onclick="cancelAppointment(${appointment.id})">Cancel</button>
+            <button class="btn-disabled">Paid</button>
+          `;
+        } else if (appointment.status === 'confirmed') {
+          actionButtons = `
+            <button class="btn-edit" onclick="editAppointment(${appointment.id})">Edit</button>
+            <button class="btn-cancel" onclick="cancelAppointment(${appointment.id})">Cancel</button>
+            <button class="btn-pay" onclick="payAppointment(${appointment.id})">Pay</button>
+          `;
+        } else if (appointment.status === 'pending') {
+          actionButtons = `
+            <button class="btn-edit" onclick="editAppointment(${appointment.id})">Edit</button>
+            <button class="btn-cancel" onclick="cancelAppointment(${appointment.id})">Cancel</button>
+            <button class="btn-pay" onclick="payAppointment(${appointment.id})">Pay</button>
+          `;
+        }
+        
+        row.innerHTML = `
+          <td>${appointment.hotel}</td>
+          <td>${formatDate(appointment.date)}</td>
+          <td>
+            <div class="time-duration">
+              <div class="time-main">${appointment.time} - ${endTime}</div>
+              <div class="time-length">
+                <i class="ri-time-line"></i> 
+                ${appointment.duration} ${appointment.duration === 1 ? 'hour' : 'hours'}
+              </div>
+            </div>
+          </td>
+          <td>${appointment.guests}</td>
+          <td>${statusBadge}</td>
+          <td>${actionButtons}</td>
+        `;
+        
+        tableBody.appendChild(row);
+      });
+    }
+
+    // Edit appointment
+    function editAppointment(id) {
+      const appointment = appointments.find(a => a.id === id);
+      if (!appointment) return;
+      
+      document.getElementById('editAppointmentId').value = appointment.id;
+      document.getElementById('editHotel').value = appointment.hotel;
+      document.getElementById('editDate').value = appointment.date;
+      document.getElementById('editTime').value = appointment.time;
+      document.getElementById('editDuration').value = appointment.duration;
+      document.getElementById('editGuests').value = appointment.guests;
+      document.getElementById('editRequests').value = appointment.requests || '';
+      
+      openModal('editModal');
+    }
+
+    // Save appointment changes
+    function saveAppointmentChanges(e) {
+      e.preventDefault();
+      
+      const id = parseInt(document.getElementById('editAppointmentId').value);
+      const appointment = appointments.find(a => a.id === id);
+      
+      if (appointment) {
+        appointment.hotel = document.getElementById('editHotel').value;
+        appointment.date = document.getElementById('editDate').value;
+        appointment.time = document.getElementById('editTime').value;
+        appointment.duration = parseInt(document.getElementById('editDuration').value);
+        appointment.guests = parseInt(document.getElementById('editGuests').value);
+        appointment.requests = document.getElementById('editRequests').value;
+        
+        renderAppointments();
+        closeModal('editModal');
+        showToast('Appointment updated successfully!');
+      }
+    }
+
+    // Cancel appointment
+    function cancelAppointment(id) {
+      const appointment = appointments.find(a => a.id === id);
+      if (!appointment) return;
+      
+      const endTime = calculateEndTime(appointment.time, appointment.duration);
+      
+      document.getElementById('cancelAppointmentId').value = id;
+      document.getElementById('cancelDetails').innerHTML = `
+        <p>Are you sure you want to cancel your appointment at <strong>${appointment.hotel}</strong>?</p>
+        <p>Date: ${formatDate(appointment.date)}</p>
+        <p>Time: ${appointment.time} - ${endTime} (${appointment.duration} ${appointment.duration === 1 ? 'hour' : 'hours'})</p>
+      `;
+      
+      openModal('cancelModal');
+    }
+
+    // Confirm cancellation
+    function confirmCancellation() {
+      const id = parseInt(document.getElementById('cancelAppointmentId').value);
+      const reason = document.getElementById('cancelReason').value;
+      const otherReason = document.getElementById('otherReason').value;
+      
+      if (!reason) {
+        showToast('Please select a cancellation reason', 'error');
+        return;
+      }
+      
+      if (reason === 'other' && !otherReason.trim()) {
+        showToast('Please specify the cancellation reason', 'error');
+        return;
+      }
+      
+      const appointment = appointments.find(a => a.id === id);
+      if (appointment) {
+        appointment.status = 'cancelled';
+        renderAppointments();
+        closeModal('cancelModal');
+        showToast('Appointment cancelled successfully');
+        
+        // Reset form
+        document.getElementById('cancelReason').value = '';
+        document.getElementById('otherReason').value = '';
+        document.getElementById('otherReasonContainer').style.display = 'none';
+      }
+    }
+
+    // Pay for appointment
+    function payAppointment(id) {
+      const appointment = appointments.find(a => a.id === id);
+      if (!appointment) return;
+      
+      const endTime = calculateEndTime(appointment.time, appointment.duration);
+      
+      document.getElementById('paymentAppointmentId').value = id;
+      document.getElementById('paymentDetails').innerHTML = `
+        <p><strong>${appointment.hotel}</strong></p>
+        <p>Date: ${formatDate(appointment.date)}</p>
+        <p>Time: ${appointment.time} - ${endTime}</p>
+        <p>Duration: ${appointment.duration} ${appointment.duration === 1 ? 'hour' : 'hours'}</p>
+        <p>Guests: ${appointment.guests}</p>
+        <p><strong>Amount: $${appointment.amount}</strong></p>
+      `;
+      
+      // Reset payment form
+      document.getElementById('paymentForm').reset();
+      selectPaymentMethod('gcash');
+      
+      openModal('payModal');
+    }
+
+    // Select payment method
+    function selectPaymentMethod(method) {
+      document.getElementById('paymentMethod').value = method;
+      
+      // Update UI
+      document.querySelectorAll('.payment-method').forEach(el => {
+        el.classList.remove('selected');
+      });
+      
+      if (method === 'gcash') {
+        document.querySelector('.payment-method:nth-child(1)').classList.add('selected');
+        document.getElementById('gcashPayment').style.display = 'block';
+        document.getElementById('counterpayPayment').style.display = 'none';
+      } else if (method === 'counterpay') {
+        document.querySelector('.payment-method:nth-child(2)').classList.add('selected');
+        document.getElementById('gcashPayment').style.display = 'none';
+        document.getElementById('counterpayPayment').style.display = 'block';
+      }
+    }
+
+    // Process payment
+    function processPayment(e) {
+      e.preventDefault();
+      
+      const id = parseInt(document.getElementById('paymentAppointmentId').value);
+      const method = document.getElementById('paymentMethod').value;
+      
+      // Validate GCash form if selected
+      if (method === 'gcash') {
+        const gcashNumber = document.getElementById('gcashNumber').value;
+        const gcashReference = document.getElementById('gcashReference').value;
+        
+        if (!gcashNumber || !gcashReference) {
+          showToast('Please fill in all GCash details', 'error');
+          return;
+        }
+        
+        if (!/^09\d{9}$/.test(gcashNumber.replace(/-/g, ''))) {
+          showToast('Please enter a valid GCash number (09XXXXXXXXX)', 'error');
+          return;
+        }
+      }
+      
+      // Show loading state
+      const submitBtn = document.getElementById('paySubmitBtn');
+      const buttonText = document.getElementById('payButtonText');
+      const spinner = document.getElementById('payButtonSpinner');
+      
+      buttonText.textContent = 'Processing...';
+      spinner.style.display = 'inline-block';
+      submitBtn.disabled = true;
+      
+      // Simulate payment processing
+      setTimeout(() => {
+        const appointment = appointments.find(a => a.id === id);
+        if (appointment) {
+          appointment.status = 'paid';
+          renderAppointments();
+          closeModal('payModal');
+          openModal('successModal');
+          showToast('Payment completed successfully!');
+        }
+        
+        // Reset button
+        buttonText.textContent = 'Pay Now';
+        spinner.style.display = 'none';
+        submitBtn.disabled = false;
+      }, 2000);
+    }
+
+    // Toggle profile dropdown
+    function toggleProfileDropdown() {
+      const dropdown = document.getElementById('profileDropdown');
+      dropdown.classList.toggle('active');
+    }
+
+    // Close profile dropdown when clicking elsewhere
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.user-profile-header')) {
+        document.getElementById('profileDropdown').classList.remove('active');
+      }
+    });
+
+    // Logout function
+    function logout() {
+      showToast('Logging out...', 'warning');
+      setTimeout(() => {
+        window.location.href = 'login.html';
+      }, 1500);
+    }
+
+    // Show toast notification
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      
+      toastMessage.textContent = message;
+      toast.className = 'toast';
+      
+      if (type === 'error') {
+        toast.classList.add('error');
+      } else if (type === 'warning') {
+        toast.classList.add('warning');
+      }
+      
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Sidebar Toggle
+    function toggleMenu() {
+      const sidebar = document.getElementById('sidebar');
+      const content = document.getElementById('content');
+      sidebar.classList.toggle('closed');
+      content.classList.toggle('full');
+    }
+
+    // Submenu Toggle
+    function toggleSubmenu(id) {
+      const submenu = document.getElementById(id);
+      submenu.classList.toggle('active');
+    }
+
+    // Notification Toggle
+    function toggleNotifications() {
+      const dropdown = document.getElementById('notificationDropdown');
+      dropdown.classList.toggle('active');
+    }
+
+    // Close notifications when clicking elsewhere
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.notification-btn') && !e.target.closest('.notification-dropdown')) {
+        document.getElementById('notificationDropdown').classList.remove('active');
+      }
+    });
+
+    // Add mobile notification toggle to sidebar
+    function addMobileNotificationToggle() {
+      // Check if we're on mobile
+      if (window.innerWidth <= 768) {
+        // Create notification toggle button for mobile
+        const notificationToggle = document.createElement('button');
+        notificationToggle.className = 'submenu-btn';
+        notificationToggle.innerHTML = `
+          <i class="ri-notification-3-line"></i> Notifications 
+          <span class="badge" style="margin-left: auto; margin-right: 10px;">3</span>
+          <i class="ri-arrow-down-s-line"></i>
+        `;
+        notificationToggle.onclick = function() {
+          document.getElementById('sidebarNotifications').classList.toggle('active');
+        };
+        
+        // Insert before the notifications section
+        const sidebar = document.getElementById('sidebar');
+        const notificationsSection = document.getElementById('sidebarNotifications');
+        sidebar.insertBefore(notificationToggle, notificationsSection);
+      }
+    }
+
+    // Modals
+    function openModal(id) {
+      document.getElementById(id).style.display = 'flex';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    window.onclick = function(e) {
+      const modals = ['editModal', 'payModal', 'cancelModal', 'successModal'];
+      modals.forEach(id => {
+        const modal = document.getElementById(id);
+        if (e.target === modal) modal.style.display = 'none';
+      });
+    }
+
+    // Dark Mode
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark');
+      const btn = document.querySelector('.dark-btn');
+      btn.classList.toggle('dark-active');
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Booking Analytics</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"Poppins",sans-serif;}
+
+        :root{
+          --bg:#f4f6f8;
+          --card:#ffffff;
+          --text:#1f2937;
+          --accent:#3b82f6;
+          --sidebar:#111827;
+          --sidebar-text:#d1d5db;
+          --hover:#e0f2fe;
+        }
+
+        body.dark{
+          --bg:#0f172a;
+          --card:#1e293b;
+          --text:#e2e8f0;
+          --accent:#38bdf8;
+          --sidebar:#020617;
+          --sidebar-text:#94a3b8;
+          --hover:#1e293b;
+        }
+
+        body{
+          background:var(--bg);
+          color:var(--text);
+          transition:0.3s;
+          overflow-x:hidden;
+        }
+
+        /* Header */
+        header{
+          background:var(--sidebar);
+          padding:1rem 1.5rem;
+          display:flex;
+          justify-content:space-between;
+          align-items:center;
+          color:white;
+          position:fixed;
+          width:100%;
+          top:0;
+          z-index:300;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-left {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+        }
+
+        .header-right {
+          display: flex;
+          align-items: center;
+          gap: 1.5rem;
+        }
+
+        header h2{
+          font-size: 1.5rem;
+          font-weight: 600;
+        }
+
+        .admin-profile {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          padding: 0.5rem 1rem;
+          border-radius: 8px;
+          transition: background 0.3s;
+          cursor: pointer;
+          position: relative;
+        }
+
+        .admin-profile:hover {
+          background: rgba(255,255,255,0.1);
+        }
+
+        .admin-avatar {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, #667eea, #764ba2);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: 600;
+          color: white;
+          font-size: 1.1rem;
+        }
+
+        .admin-info {
+          display: flex;
+          flex-direction: column;
+        }
+
+        .admin-name {
+          font-weight: 600;
+          font-size: 0.95rem;
+        }
+
+        .admin-role {
+          font-size: 0.8rem;
+          opacity: 0.8;
+        }
+
+        .profile-dropdown {
+          position: absolute;
+          top: 100%;
+          right: 0;
+          background: var(--card);
+          color: var(--text);
+          width: 200px;
+          border-radius: 8px;
+          box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+          padding: 0.5rem 0;
+          display: none;
+          z-index: 350;
+        }
+
+        .profile-dropdown.active {
+          display: block;
+          animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(-10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-dropdown a {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          padding: 0.75rem 1rem;
+          text-decoration: none;
+          color: var(--text);
+          transition: background 0.3s;
+          font-size: 0.9rem;
+        }
+
+        .profile-dropdown a:hover {
+          background: var(--hover);
+        }
+
+        .profile-dropdown a i {
+          font-size: 1.1rem;
+          width: 20px;
+          text-align: center;
+        }
+
+        .profile-dropdown hr {
+          border: none;
+          border-top: 1px solid #e5e7eb;
+          margin: 0.5rem 0;
+        }
+
+        .btn-group{
+          display:flex;
+          align-items:center;
+          gap:1rem;
+        }
+        .menu-btn,
+        .dark-toggle{
+          font-size:1.5rem;
+          cursor:pointer;
+          background:none;
+          border:none;
+          color:white;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 40px;
+          height: 40px;
+          border-radius: 6px;
+          transition: background 0.3s;
+        }
+        .menu-btn:hover,
+        .dark-toggle:hover{
+          background: rgba(255,255,255,0.1);
+        }
+
+        /* Sidebar */
+        .sidebar{
+          position:fixed;
+          top:0;
+          left:-260px;
+          width:260px;
+          height:100vh;
+          background:var(--sidebar);
+          padding-top:5rem;
+          transition:left 0.4s ease;
+          flex-direction:column;
+          z-index:200;
+          overflow-y:auto;
+          display:flex;
+          box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+        .sidebar.active{left:0;}
+        .sidebar a, .submenu-btn{
+          display:flex;
+          align-items:center;
+          justify-content:space-between;
+          padding:1rem 2rem;
+          text-decoration:none;
+          color:var(--sidebar-text);
+          font-size:1rem;
+          cursor:pointer;
+          background:none;
+          border:none;
+          transition:0.3s;
+          width: 100%;
+          text-align: left;
+        }
+        .sidebar a:hover, .submenu-btn:hover{background:#1f2937;color:white;}
+
+        /* Submenu */
+        .submenu{
+          max-height:0;
+          overflow:hidden;
+          flex-direction:column;
+          background:#1b253b;
+          transition:max-height 0.3s ease;
+        }
+        .submenu a{padding-left:3rem;font-size:0.95rem;}
+        .submenu-btn i{transition: transform 0.3s ease;}
+        .submenu-btn.active i{transform: rotate(180deg);}
+
+        /* Overlay for mobile */
+        .overlay{
+          position:fixed;
+          top:0;
+          left:0;
+          width:100%;
+          height:100%;
+          background:rgba(0,0,0,0.5);
+          opacity:0;
+          visibility:hidden;
+          transition:opacity 0.3s ease;
+          z-index:150;
+        }
+        .overlay.active{
+          opacity:1;
+          visibility:visible;
+        }
+
+        /* Main content */
+        .main{
+          padding:6rem 1.5rem 2rem;
+          margin-left:0;
+          transition:margin-left 0.4s ease, transform 0.4s ease;
+        }
+
+        /* Shift main on desktop when sidebar opens */
+        @media(min-width:901px){
+          .sidebar.active ~ .main{
+            margin-left:260px;
+            transform:translateX(0);
+          }
+        }
+
+        /* Analytics Specific Styles */
+        .page-title {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .page-title h1 {
+            font-size: 24px;
+            color: var(--text);
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: var(--card);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid var(--accent);
+            opacity:0; transform:translateY(20px);
+            transition:0.6s ease-out;
+        }
+        
+        .stat-card.visible {
+            opacity:1; transform:translateY(0);
+        }
+        
+        .stat-card h3 {
+            font-size: 14px;
+            color: var(--text);
+            opacity: 0.7;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--text);
+        }
+        
+        .stat-card .trend {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .trend.up {
+            color: #10b981;
+        }
+        
+        .trend.down {
+            color: #ef4444;
+        }
+        
+        .card {
+            background: var(--card);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            overflow: hidden;
+            opacity:0; transform:translateY(20px);
+            transition:0.6s ease-out;
+        }
+        
+        .card.visible {
+            opacity:1; transform:translateY(0);
+        }
+        
+        .card-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-header h2 {
+            font-size: 18px;
+            color: var(--text);
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-top: 15px;
+        }
+        
+        .top-rooms {
+            list-style: none;
+        }
+        
+        .top-rooms li {
+            padding: 12px 0;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .room-stats {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 4px;
+        }
+        
+        .analytics-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .analytics-card {
+            background: var(--card);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .metric-item {
+            text-align: center;
+            padding: 15px;
+            background: var(--hover);
+            border-radius: 6px;
+        }
+        
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 5px 0;
+        }
+        
+        .metric-label {
+            font-size: 12px;
+            color: var(--text);
+            opacity: 0.7;
+            text-transform: uppercase;
+        }
+        
+        .insights-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+        
+        .insights-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .insight-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .badge-high { background: #d1fae5; color: #065f46; }
+        .badge-medium { background: #fef3c7; color: #92400e; }
+        .badge-low { background: #fee2e2; color: #991b1b; }
+        
+        .time-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            opacity:0; transform:translateY(20px);
+            transition:0.6s ease-out;
+        }
+        
+        .time-filter.visible {
+            opacity:1; transform:translateY(0);
+        }
+        
+        .time-filter button {
+            padding: 8px 16px;
+            border: 1px solid #d1d5db;
+            background: var(--card);
+            color: var(--text);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .time-filter button.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        /* Mobile responsive */
+        @media(max-width:900px){
+            .menu-btn{display:block;}
+            .main{padding-top:6rem;}
+            .sidebar.active ~ .main {
+                margin-left: 0;
+            }
+            .admin-info {
+                display: none;
+            }
+            
+            .analytics-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media(max-width:600px){
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .time-filter {
+                flex-wrap: wrap;
+            }
+            
+            .time-filter button {
+                flex: 1;
+                min-width: 80px;
+            }
+            
+            .page-title {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="btn-group">
+      <button class="menu-btn" onclick="toggleSidebar()" title="Toggle Menu"><i class="ri-menu-line"></i></button>
+      <button class="dark-toggle" onclick="toggleDark()"><i class="ri-moon-line"></i></button>
+    </div>
+    <h2>Hotel Analytics</h2>
+  </div>
+  
+  <div class="header-right">
+    <div class="admin-profile" onclick="toggleProfileDropdown()">
+      <div class="admin-avatar">JD</div>
+      <div class="admin-info">
+        <div class="admin-name">John Doe</div>
+        <div class="admin-role">Administrator</div>
+      </div>
+      <i class="ri-arrow-down-s-line"></i>
+      
+      <div class="profile-dropdown" id="profileDropdown">
+        <a href="#"><i class="ri-user-line"></i> My Profile</a>
+        <a href="#"><i class="ri-notification-3-line"></i> Notifications</a>
+        <hr>
+        <a href="#" onclick="openModal('logoutModal')"><i class="ri-logout-box-line"></i> Logout</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="sidebar" id="sidebar">
+  <a href="admin_dashboard.html"><i class="ri-dashboard-line"></i> Dashboard</a>
+  <button class="submenu-btn"><i class="ri-calendar-check-line"></i> Appointments <i class="ri-arrow-down-s-line"></i></button>
+  <div class="submenu">
+    <a href="View_Appointment.html"><i class="ri-eye-line"></i> View Appointments</a>
+    <a href="Cancel/Delete Bookings.html"><i class="ri-close-circle-line"></i> Cancel/Delete Bookings</a>
+    <a href="Book In/Out slots.html"><i class="ri-time-line"></i> Book In/Out Slots</a>
+  </div>
+  <button class="submenu-btn"><i class="ri-notification-3-line"></i> Notifications <i class="ri-arrow-down-s-line"></i></button>
+  <div class="submenu">
+    <a href="email.html"><i class="ri-mail-line"></i> Email Notifications</a>
+    <a href="cancel_reschedule.html"><i class="ri-refresh-line"></i> Cancel/Reschedule</a>
+  </div>
+  <a href="analytics.html" class="active"><i class="ri-bar-chart-line"></i> Analytics</a>
+  <a href="users.html"><i class="ri-user-line"></i> User Management</a>
+</div>
+
+<div class="main" id="mainContent">
+    <div class="page-title">
+        <div style="display: flex; align-items: center;">
+            <h1>Hotel Booking Analytics</h1>
+        </div>
+        <button class="btn">
+            <i class="ri-download-line"></i> Export Report
+        </button>
+    </div>
+    
+    <!-- Time Filter -->
+    <div class="time-filter scroll-item">
+        <button class="active" data-period="7d">Last 7 Days</button>
+        <button data-period="30d">Last 30 Days</button>
+        <button data-period="90d">Last 90 Days</button>
+        <button data-period="1y">Last Year</button>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="stats-cards">
+        <div class="stat-card scroll-item">
+            <h3>Total Revenue</h3>
+            <div class="value" id="total-revenue">$24,580</div>
+            <div class="trend up">
+                <i class="ri-arrow-up-line"></i> <span id="revenue-trend">8%</span> from last period
+            </div>
+        </div>
+        <div class="stat-card scroll-item">
+            <h3>Occupancy Rate</h3>
+            <div class="value" id="occupancy-rate">78%</div>
+            <div class="trend down">
+                <i class="ri-arrow-down-line"></i> <span id="occupancy-trend">3%</span> from last period
+            </div>
+        </div>
+        <div class="stat-card scroll-item">
+            <h3>Average Stay</h3>
+            <div class="value" id="avg-stay">3.2</div>
+            <div class="trend up">
+                <i class="ri-arrow-up-line"></i> <span id="stay-trend">5%</span> from last period
+            </div>
+        </div>
+        <div class="stat-card scroll-item">
+            <h3>Cancellation Rate</h3>
+            <div class="value" id="cancellation-rate">12%</div>
+            <div class="trend down">
+                <i class="ri-arrow-down-line"></i> <span id="cancellation-trend">2%</span> from last period
+            </div>
+        </div>
+    </div>
+    
+    <!-- Charts Grid -->
+    <div class="analytics-container">
+        <!-- Revenue Chart -->
+        <div class="card scroll-item">
+            <div class="card-header">
+                <h2>Revenue Analysis</h2>
+                <select id="revenue-metric">
+                    <option value="total">Total Revenue</option>
+                    <option value="daily">Daily Revenue</option>
+                    <option value="room">By Room Type</option>
+                </select>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Occupancy Chart -->
+        <div class="card scroll-item">
+            <div class="card-header">
+                <h2>Occupancy Rates</h2>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="occupancyChart"></canvas>
+                </div>
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="metric-label">Weekday Avg</div>
+                        <div class="metric-value">72%</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Weekend Avg</div>
+                        <div class="metric-value">85%</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Peak Season</div>
+                        <div class="metric-value">92%</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Off Season</div>
+                        <div class="metric-value">58%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Room Performance -->
+        <div class="card scroll-item">
+            <div class="card-header">
+                <h2>Room Performance</h2>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="roomChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Performing Rooms -->
+        <div class="card scroll-item">
+            <div class="card-header">
+                <h2>Top Performing Rooms</h2>
+            </div>
+            <div class="card-body">
+                <ul class="top-rooms">
+                    <li>
+                        <div>VIP Suite</div>
+                        <div class="room-stats">
+                            <span>78%</span>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 78%"></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div>Executive Meeting Room</div>
+                        <div class="room-stats">
+                            <span>65%</span>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 65%"></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div>Conference Hall A</div>
+                        <div class="room-stats">
+                            <span>59%</span>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 59%"></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div>Interview Room</div>
+                        <div class="room-stats">
+                            <span>45%</span>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 45%"></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div>Training Room</div>
+                        <div class="room-stats">
+                            <span>32%</span>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 32%"></div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Insights -->
+    <div class="card scroll-item">
+        <div class="card-header">
+            <h2>Key Insights & Recommendations</h2>
+        </div>
+        <div class="card-body">
+            <ul class="insights-list">
+                <li>
+                    <span class="insight-badge badge-high">High</span>
+                    Weekend occupancy consistently exceeds 85%. Consider implementing premium pricing for weekends.
+                </li>
+                <li>
+                    <span class="insight-badge badge-medium">Medium</span>
+                    Direct bookings have increased by 15% this month. Continue promoting direct booking benefits.
+                </li>
+                <li>
+                    <span class="insight-badge badge-low">Low</span>
+                    Suite category shows lowest occupancy. Consider promotional packages or room upgrades.
+                </li>
+                <li>
+                    <span class="insight-badge badge-high">High</span>
+                    Mobile app bookings grew by 25%. Invest in mobile marketing and app features.
+                </li>
+                <li>
+                    <span class="insight-badge badge-medium">Medium</span>
+                    Cancellation rate improved by 2%. Consider implementing stricter cancellation policies.
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Logout Modal -->
+<div id="logoutModal" class="modal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('logoutModal')">&times;</button>
+        <h3>Logout</h3>
+        <p>Are you sure you want to logout?</p>
+        <div class="modal-buttons">
+            <button class="btn-delete" onclick="logout(); closeModal('logoutModal')">Yes, Logout</button>
+            <button class="btn-book" onclick="closeModal('logoutModal')">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const mainContent = document.getElementById('mainContent');
+
+    // Toggle sidebar
+    function toggleSidebar() {
+        sidebar.classList.toggle('active');
+        overlay.classList.toggle('active');
+    }
+
+    // Close sidebar on overlay click
+    function closeSidebar(){
+        sidebar.classList.remove('active');
+        overlay.classList.remove('active');
+    }
+
+    // Toggle profile dropdown
+    function toggleProfileDropdown() {
+        const dropdown = document.getElementById('profileDropdown');
+        dropdown.classList.toggle('active');
+    }
+
+    // Close profile dropdown when clicking elsewhere
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.admin-profile')) {
+            document.getElementById('profileDropdown').classList.remove('active');
+        }
+    });
+
+    // Dark mode
+    function toggleDark() {
+        document.body.classList.toggle('dark');
+        const darkToggle = document.querySelector('.dark-toggle');
+        const icon = darkToggle.querySelector('i');
+        
+        if(document.body.classList.contains('dark')) {
+            icon.className = 'ri-sun-line';
+            darkToggle.title = 'Switch to Light Mode';
+            localStorage.setItem('darkMode', 'enabled');
+        } else {
+            icon.className = 'ri-moon-line';
+            darkToggle.title = 'Switch to Dark Mode';
+            localStorage.setItem('darkMode', 'disabled');
+        }
+    }
+
+    // Submenu toggle
+    document.querySelectorAll('.submenu-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const submenu = btn.nextElementSibling;
+            btn.classList.toggle('active');
+            if(submenu.style.maxHeight){
+                submenu.style.maxHeight = null;
+            } else {
+                submenu.style.maxHeight = submenu.scrollHeight + "px";
+            }
+        });
+    });
+
+    // Modals
+    function openModal(id){
+        document.getElementById(id).style.display='flex';
+    }
+    function closeModal(id){
+        document.getElementById(id).style.display='none';
+    }
+
+    // Close modal when clicking outside
+    window.addEventListener('click', function(e) {
+        const modals = document.querySelectorAll('.modal');
+        modals.forEach(modal => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+    });
+
+    // Scroll animation
+    const scrollItems = document.querySelectorAll('.scroll-item');
+    function checkScroll(){
+        const triggerBottom = window.innerHeight * 0.9;
+        scrollItems.forEach(item=>{
+            const boxTop = item.getBoundingClientRect().top;
+            if(boxTop < triggerBottom){item.classList.add('visible');}
+        });
+    }
+    window.addEventListener('scroll', checkScroll);
+    window.addEventListener('load', checkScroll);
+
+    // Analytics Data and Charts
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize dark mode from localStorage
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.body.classList.add('dark');
+        }
+        
+        const darkToggle = document.querySelector('.dark-toggle');
+        const icon = darkToggle.querySelector('i');
+        
+        if(document.body.classList.contains('dark')) {
+            icon.className = 'ri-sun-line';
+            darkToggle.title = 'Switch to Light Mode';
+        } else {
+            icon.className = 'ri-moon-line';
+            darkToggle.title = 'Switch to Dark Mode';
+        }
+        
+        // Initialize charts
+        initializeCharts();
+
+        // Time filter functionality
+        document.querySelectorAll('.time-filter button').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.time-filter button').forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                updateAnalyticsData(this.dataset.period);
+            });
+        });
+
+        // Initialize with default period
+        updateAnalyticsData('7d');
+    });
+
+    function initializeCharts() {
+        // Revenue Chart
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(revenueCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Revenue ($)',
+                    data: [18500, 19200, 21000, 19800, 22500, 24580, 23000, 24800, 26200, 25500, 26800, 28000],
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0,0,0,0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // Occupancy Chart
+        const occupancyCtx = document.getElementById('occupancyChart').getContext('2d');
+        new Chart(occupancyCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Occupancy Rate',
+                    data: [65, 68, 72, 75, 80, 92, 88],
+                    backgroundColor: [
+                        'rgba(59, 130, 246, 0.7)',
+                        'rgba(59, 130, 246, 0.7)',
+                        'rgba(59, 130, 246, 0.7)',
+                        'rgba(59, 130, 246, 0.7)',
+                        'rgba(59, 130, 246, 0.7)',
+                        'rgba(16, 185, 129, 0.7)',
+                        'rgba(16, 185, 129, 0.7)'
+                    ],
+                    borderColor: '#3b82f6',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: {
+                            color: 'rgba(0,0,0,0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // Room Performance Chart
+        const roomCtx = document.getElementById('roomChart').getContext('2d');
+        new Chart(roomCtx, {
+            type: 'radar',
+            data: {
+                labels: ['Occupancy', 'Revenue', 'Guest Rating', 'Repeat Bookings', 'Avg Stay Duration'],
+                datasets: [{
+                    label: 'Standard Rooms',
+                    data: [85, 75, 82, 70, 2.8],
+                    backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                    borderColor: '#3b82f6',
+                    pointBackgroundColor: '#3b82f6'
+                }, {
+                    label: 'Deluxe Rooms',
+                    data: [78, 85, 88, 75, 3.2],
+                    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                    borderColor: '#10b981',
+                    pointBackgroundColor: '#10b981'
+                }, {
+                    label: 'Suites',
+                    data: [65, 90, 92, 80, 3.8],
+                    backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                    borderColor: '#8b5cf6',
+                    pointBackgroundColor: '#8b5cf6'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: {
+                            display: true
+                        },
+                        suggestedMin: 0,
+                        suggestedMax: 100
+                    }
+                }
+            }
+        });
+    }
+
+    function updateAnalyticsData(period) {
+        // Simulate data update based on selected period
+        const revenueData = {
+            '7d': [2200, 2400, 2100, 2300, 2500, 2800, 2458],
+            '30d': [18500, 19200, 21000, 19800, 22500, 24580],
+            '90d': [52000, 58000, 61200],
+            '1y': [18500, 19200, 21000, 19800, 22500, 24580, 23000, 24800, 26200, 25500, 26800, 28000]
+        };
+
+        const occupancyData = {
+            '7d': 78,
+            '30d': 75,
+            '90d': 72,
+            '1y': 68
+        };
+
+        // Update main metrics
+        document.getElementById('total-revenue').textContent = '$' + revenueData[period].reduce((a, b) => a + b, 0).toLocaleString();
+        document.getElementById('occupancy-rate').textContent = occupancyData[period] + '%';
+        
+        // Simulate trend calculations
+        const trends = {
+            '7d': { revenue: 8, occupancy: -3, stay: 5, cancellation: -2 },
+            '30d': { revenue: 12, occupancy: 2, stay: 8, cancellation: -5 },
+            '90d': { revenue: 15, occupancy: 5, stay: 12, cancellation: -8 },
+            '1y': { revenue: 22, occupancy: 8, stay: 15, cancellation: -12 }
+        };
+
+        const trend = trends[period];
+        document.getElementById('revenue-trend').textContent = trend.revenue + '%';
+        document.getElementById('occupancy-trend').textContent = Math.abs(trend.occupancy) + '%';
+        document.getElementById('stay-trend').textContent = trend.stay + '%';
+        document.getElementById('cancellation-trend').textContent = Math.abs(trend.cancellation) + '%';
+
+        // Update trend arrows and colors
+        updateTrendElement('revenue', trend.revenue);
+        updateTrendElement('occupancy', trend.occupancy);
+        updateTrendElement('stay', trend.stay);
+        updateTrendElement('cancellation', trend.cancellation);
+    }
+
+    function updateTrendElement(metric, value) {
+        const trendElements = document.querySelectorAll('.trend');
+        trendElements.forEach(element => {
+            if (element.querySelector('span').id === `${metric}-trend`) {
+                const icon = element.querySelector('i');
+                
+                if (value > 0) {
+                    icon.className = 'ri-arrow-up-line';
+                    element.className = 'trend up';
+                } else {
+                    icon.className = 'ri-arrow-down-line';
+                    element.className = 'trend down';
+                }
+            }
+        });
+    }
+
+    // Function to logout
+    function logout() {
+        // In a real application, you would clear sessions and redirect
+        alert('Logged out successfully!');
+        window.location.href = 'login.html';
+    }
+</script>
+
+</body>
+</html>
